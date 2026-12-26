@@ -153,8 +153,8 @@ scans both lockfiles and verifies the catalogs, version rules, coverage page,
 translations, redirects and search indexes. The product checkout used for the
 generators is temporary. No submodule or sibling checkout is needed to build the site.
 
-Publishing is opt-in on `main`. A repository administrator must grant the new
-workflow access to `DOCS_DEPLOY_HOST`, `DOCS_DEPLOY_USER` and
-`DOCS_DEPLOY_PASSWORD` through GitHub Actions and set the repository variable
-`BOTBOOK_PUBLISH` to `true`. A push or a manual run can then publish the
-verified artifacts and validate the public reference. Pull requests never publish.
+Every push to `main` and every manual run on `main` publishes the verified
+artifacts after all checks pass. The publish job uses the GitHub Actions
+environment `Default` with secrets `DOCS_DEPLOY_HOST`, `DOCS_DEPLOY_USER`
+and `DOCS_DEPLOY_PASSWORD`. It checks the public reference after deployment.
+Pull requests never publish.
