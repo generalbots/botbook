@@ -1,0 +1,72 @@
+name: BotBook
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: botbook-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Build and verify Astro
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Test the route fixer and site verifier
+        run: cargo test --locked --manifest-path tools/Cargo.toml
+      - name: Read the product revision
+        id: product
+        run: |
+          grep -Ex '[0-9a-f]{40}' product-revision
+          echo "revision=$(cat product-revision)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: generalbots/generalbots
+          ref: ${{ steps.product.outputs.revision }}
+          path: .product
+          persist-credentials: false
+          sparse-checkout: |
+            botserver/crates
+            botserver/src/basic
+      - name: Build and check guides, topics and BASIC sources
+        working-directory: site
+        env:
+          GENERALBOTS_ROOT: ${{ github.workspace }}/.product
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: botbook-astro
+          path: site/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  osv:
+    name: OSV for npm and Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Scan locked dependencies
+        run: |
+          curl -fsSL --retry 3 -o /tmp/osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64
+          echo "160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b  /tmp/osv-scanner" | sha256sum -c -
+          chmod +x /tmp/osv-scanner
+          /tmp/osv-scanner scan source --lockfile site/package-lock.json --lockfile tools/Cargo.lock
