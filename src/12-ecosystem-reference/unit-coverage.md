@@ -21,7 +21,7 @@ The attribute count is a static function count, not a line-coverage percentage, 
 - CI full-binary selections: **0**
 - CI platform-specific / integration-only / filtered selections: **1 / 2 / 4**
 - Deferred members with explicit disposition: **101**
-- Excluded standalone/vendored manifests (outside the denominator): **8**
+- Excluded standalone/vendored manifests (outside the denominator): **9**
 - Configured coverage floors (separate measured gate): **7**
 
 Run one crate at a time (`cargo test -p <crate> --lib`); the workspace graph does not fit the 4.5 GiB dev container in one go (AGENTS.md).
@@ -390,6 +390,7 @@ Generated from `workspace-test-matrix.toml` and the workflow selectors in the tr
 | `3rdparty/docx-rs` | `docx-rs` | vendored third-party code |
 | `3rdparty/pdf-extract` | `pdf-extract` | vendored third-party code |
 | `3rdparty/umya-spreadsheet` | `umya-spreadsheet` | vendored third-party code |
+| `botbook/tools/Cargo.toml` | `botbook-tools` | standalone workspace |
 | `botdevice` | `botdevice` | excluded by root Cargo.toml |
 | `desktop/windows/incus-wsl/Cargo.toml` | `incus` | standalone workspace |
 | `fuzz/Cargo.toml` | `gb-fuzz` | standalone workspace |

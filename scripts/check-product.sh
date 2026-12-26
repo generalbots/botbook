@@ -17,6 +17,7 @@ botcheck tools botbook-tools gen_botbook_redirects --check
 botcheck tools botbook-tools gen_botbook_edition_toc --check
 botcheck tools botbook-tools gen_screen_atlas_i18n --check
 botcheck tools check-basic-surface
+botcheck tools suite-tools publication_rules
 botcheck tools quality-tools unit_coverage_report --check
 for generator in gen_api_reference gen_api_ws gen_basic_reference gen_catalogs \
                  gen_connector_catalog gen_schema_reference gen_skills_catalog; do
