@@ -50,6 +50,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           npm run verify
+          node tests/config-keys.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: botbook-astro
@@ -70,3 +71,99 @@ jobs:
           echo "160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b  /tmp/osv-scanner" | sha256sum -c -
           chmod +x /tmp/osv-scanner
           /tmp/osv-scanner scan source --lockfile site/package-lock.json --lockfile tools/Cargo.lock
+
+  catalogs:
+    name: Verify references, coverage and translated editions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: product
+        run: |
+          grep -Ex '[0-9a-f]{40}' product-revision
+          echo "revision=$(cat product-revision)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: generalbots/generalbots
+          ref: ${{ steps.product.outputs.revision }}
+          path: product
+          persist-credentials: false
+      - name: Stage this revision for the product generators
+        run: |
+          # A pre-split product revision can contain an earlier manual.
+          # Replace it only in this temporary CI checkout.
+          git -C product rm -qr --ignore-unmatch -- botbook
+          mkdir -p product/botbook
+          git archive HEAD | tar -xf - -C product/botbook
+          git -C product add -f -- botbook
+      - name: Check documentation against the pinned source
+        run: bash product/botbook/scripts/check-product.sh
+      - name: Install mdBook 0.5.4
+        run: |
+          curl --fail --location --retry 3 -o /tmp/mdbook.tar.gz https://github.com/rust-lang/mdBook/releases/download/v0.5.4/mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+          echo "3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7  /tmp/mdbook.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/mdbook.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/mdbook /usr/local/bin/mdbook
+      - name: Verify mdBook, translations, redirects and search indexes
+        run: bash product/botbook/scripts/botbook_reindex.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: botbook-mdbook
+          path: product/botbook/book/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish BotBook to docs.generalbots.org
+    needs: [site, catalogs, osv]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.BOTBOOK_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: product
+        run: echo "revision=$(cat product-revision)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: generalbots/generalbots
+          ref: ${{ steps.product.outputs.revision }}
+          path: product
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: botbook-mdbook
+          path: product/botbook/book
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: botbook-astro
+          path: product/botbook/site/dist
+      - name: Prepare the existing deployment tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+          cp scripts/{botbook_redirect_import,deploy_botbook_stage,deploy_botbook_astro_stage}.sh product/scripts/
+          cp redirects.json redirects.caddy product/botbook/
+      - name: Publish the verified offline and Astro artifacts
+        working-directory: product
+        env:
+          DOCS_DEPLOY_HOST: ${{ secrets.DOCS_DEPLOY_HOST }}
+          DOCS_DEPLOY_USER: ${{ secrets.DOCS_DEPLOY_USER }}
+          DOCS_DEPLOY_PASSWORD: ${{ secrets.DOCS_DEPLOY_PASSWORD }}
+        run: |
+          for task in deploy_botbook deploy_botbook_astro; do
+            cargo run --locked --quiet --manifest-path scripts/botcheck/Cargo.toml --no-default-features --features tools --bin botbook-tools -- "$task"
+          done
+      - name: Check the public reference
+        run: |
+          curl --fail --location --retry 3 https://docs.generalbots.org/reference/index.html -o /tmp/live-index.html
+          grep -Fq 'Reference index</h1>' /tmp/live-index.html
+          grep -Fq 'id="filter"' /tmp/live-index.html
+          for path in lite/en/ standard/en/ dev/en/ ops/en/ reference/basic.html; do
+            grep -Fq "href=\"/$path\"" /tmp/live-index.html
+          done
+          curl --fail --location --retry 3 https://docs.generalbots.org/reference/basic.html -o /tmp/live-basic.html
+          test "$(grep -o 'data-keyword=' /tmp/live-basic.html | wc -l)" -gt 200

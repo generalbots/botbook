@@ -113,5 +113,5 @@ The Rust fixtures check content generation, route moves, and successful and
 failed verification on a temporary site. From the repository root run
 
 ```bash
-cargo test --locked --manifest-path scripts/botcheck/Cargo.toml --no-default-features --features site --test site --test content
+cargo test --locked --manifest-path tools/Cargo.toml --test site --test content
 ```

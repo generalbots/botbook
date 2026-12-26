@@ -145,3 +145,16 @@ Use WhatsApp-style HTML format for bot interactions:
 | Build features | `botserver/Cargo.toml` |
 
 See [AGENTS.md](AGENTS.md) for review guidance and [LICENSE](LICENSE) for licensing terms.
+
+## CI and publishing
+
+The [BotBook workflow](.github/workflows/ci.yml) tests the standalone site,
+scans both lockfiles and verifies the catalogs, version rules, coverage page,
+translations, redirects and search indexes. The product checkout used for the
+generators is temporary. No submodule or sibling checkout is needed to build the site.
+
+Publishing is opt-in on `main`. A repository administrator must grant the new
+workflow access to `DOCS_DEPLOY_HOST`, `DOCS_DEPLOY_USER` and
+`DOCS_DEPLOY_PASSWORD` through GitHub Actions and set the repository variable
+`BOTBOOK_PUBLISH` to `true`. A push or a manual run can then publish the
+verified artifacts and validate the public reference. Pull requests never publish.
