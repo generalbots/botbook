@@ -18,18 +18,23 @@ Use the [reference index](https://docs.generalbots.org/reference/index.html) to 
 
 ## Build and test
 
-From this directory, with Node, Rust and mdBook available, run the following commands.
+Clone this repository on its own. Use Node.js 24, stable Rust and mdBook 0.5.4.
 
 ```sh
+cargo test --locked --manifest-path tools/Cargo.toml
+mdbook build
 cd site
 npm ci
 npm run build
 npm run verify
-cd ../..
-bash scripts/botbook_reindex.sh
+npm run preview
 ```
 
-Astro builds the public site in `site/dist/`. The mdBook build and localized guides go into `book/`.
+Astro builds the public site in `site/dist/`. The offline mdBook goes into `book/`.
+
+The product source lives in [generalbots/generalbots](https://github.com/generalbots/generalbots). The [product revision](product-revision) pins the source used by CI. Local builds check BASIC registrations against [the source inventory](site/tests/basic-sources.json). To verify file contents too, set `GENERALBOTS_ROOT` to the absolute path of a checkout at that revision. When updating the revision, regenerate the catalogs, run `npm run content` and `node tests/record-sources.js` from `site/`, then build and verify again.
+
+The [initial import](https://github.com/generalbots/botbook/commit/dd5b80067e7ccd3a9eb5a7260366c819fca4a812) matches [the original directory](https://github.com/generalbots/generalbots/tree/d57792e7ba1bd43b23b1d22b9e96119a26c57a9c/botbook). Earlier history remains in General Bots.
 
 ## Writing guidelines
 

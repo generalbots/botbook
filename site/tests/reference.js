@@ -1,4 +1,6 @@
 // Check the published HTML, including links that must work without JavaScript.
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { keywordDirectory } from "../src/lib/basic-keywords.js";
@@ -125,7 +127,22 @@ const registrations = records.flatMap(entry => entry.forms);
 assert.equal(registrations.filter(form => form.status === "registered").length, count("Composite keyword registrations"));
 assert.equal(registrations.filter(form => form.status === "directive").length, count("compiler directives"));
 assert.equal(records.filter(entry => entry.rewrite).length, count("rewrite aliases"));
-for (const form of registrations) assert.ok(existsSync("../../" + form.source), form.source);
+// A standalone build uses the file inventory captured at the product revision.
+// CI checks every path against an actual checkout, including its Git object ID.
+const revision = readFileSync("../product-revision", "utf8").trim();
+const sources = JSON.parse(readFileSync("tests/basic-sources.json", "utf8"));
+assert.equal(sources.revision, revision, "Refresh the BASIC file inventory");
+const paths = [...new Set(registrations.map(form => form.source))].sort();
+assert.deepEqual(paths, Object.keys(sources.files));
+const root = process.env.GENERALBOTS_ROOT;
+if (root) {
+  assert.equal(execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), revision);
+  for (const path of paths) {
+    assert.ok(existsSync(join(root, path)), path);
+    const hash = execFileSync("git", ["-C", root, "hash-object", "--", path], { encoding: "utf8" }).trim();
+    assert.equal(hash, sources.files[path], path);
+  }
+}
 assert.ok(links(body.match(/<nav [^>]*aria-label="Quick lookup"[\s\S]*?<\/nav>/)[0]).has(basic.index.href));
 assert.ok(links(read("/dev/en/12-reference/basic.html")).has(basic.index.href));
 assert.equal(az.match(/data-keyword="/g)?.length, basic.bySlug.size);

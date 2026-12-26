@@ -10,6 +10,7 @@ tables and configuration lists in the reference and link to the relevant page.
 npm ci
 npm run dev      # content + dev server at http://localhost:4321
 npm run build    # content + static build + Pagefind index
+npm run verify   # validate HTML, links and search
 npm run preview  # serve the built site
 ```
 
@@ -18,12 +19,12 @@ npm run preview  # serve the built site
 
 ## How content is generated
 
-The source of truth stays `botbook/editions/<book>/toc.json` for the four books,
-and `botbook/src/SUMMARY.md` for the reference:
+The source of truth stays `../editions/<book>/toc.json` for the four books,
+and `../src/SUMMARY.md` for the reference:
 
 - The Rust `prepare-content` tool writes one Markdown file per page into
   `src/content/<book>/en/`, a shared nav tree into `src/data/nav.json`, and
-  mirrors `botbook/src/assets` into `public/assets`.
+  mirrors `../src/assets` into `public/assets`.
   Incremental builds keep old copies. If a retired asset conflicts with a redirect,
   move the generated `public/assets` directory aside and rebuild from the current sources.
 - `src/pages/[book]/en/[...slug].astro` renders the four editions.

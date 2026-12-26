@@ -4,14 +4,14 @@
   "type": "module",
   "version": "0.1.0",
   "scripts": {
-    "content": "cargo run --quiet --locked --manifest-path ../../scripts/botcheck/Cargo.toml --no-default-features --features site --bin prepare-content --",
+    "content": "cargo run --quiet --locked --manifest-path ../tools/Cargo.toml --bin prepare-content --",
     "dev": "npm run content && astro dev",
     "build:astro": "npm run content && astro build",
-    "fix-routes": "cargo run --quiet --locked --manifest-path ../../scripts/botcheck/Cargo.toml --no-default-features --features site --bin fix-routes --",
+    "fix-routes": "cargo run --quiet --locked --manifest-path ../tools/Cargo.toml --bin fix-routes --",
     "build": "npm run build:astro && npm run fix-routes && node write-redirects.js && npm run test:reference && pagefind --site dist",
     "preview": "astro preview",
     "test:reference": "node tests/reference.js",
-    "verify": "cargo run --quiet --locked --manifest-path ../../scripts/botcheck/Cargo.toml --no-default-features --features site --bin verify-site --"
+    "verify": "cargo run --quiet --locked --manifest-path ../tools/Cargo.toml --bin verify-site --"
   },
   "dependencies": {
     "astro": "7.5.2"
