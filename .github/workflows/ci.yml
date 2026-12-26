@@ -147,7 +147,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y sshpass
           cp scripts/{botbook_redirect_import,deploy_botbook_stage,deploy_botbook_astro_stage}.sh product/scripts/
-          cp redirects.json redirects.caddy product/botbook/
+          cp -R src editions redirects.json redirects.caddy product/botbook/
       - name: Publish the verified offline and Astro artifacts
         working-directory: product
         env:
