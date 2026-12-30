@@ -9,11 +9,11 @@
 
 ## Overview
 
-Tickets is your AI-assisted support system following Microsoft Dynamics nomenclature. Create and manage support cases, track resolution times, and leverage AI to suggest solutions and automate common responses.
+Tickets is your AI-assisted support system. Create and manage support cases, track resolution times, and leverage AI to suggest solutions and automate common responses.
 
 ---
 
-## Key Concepts (Dynamics Nomenclature)
+## Key Concepts
 
 | Entity | Description |
 |--------|-------------|

@@ -1,0 +1,96 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import ReferenceTopics from "../../../components/ReferenceTopics.astro";
+import { bookMeta } from "../../../lib/books";
+import { directories, referenceUrl, topics } from "../../../lib/reference";
+
+export function getStaticPaths() {
+  return topics.map(topic => ({ params: { topic: topic.id }, props: { topic } }));
+}
+
+const { topic } = Astro.props as { topic: (typeof topics)[number] };
+const group = directories.find(({ topics: ids }) => ids.some(item => item.id === topic.id));
+---
+
+<Shell title={`${topic.title} · Reference`} canonical={`/reference/topics/${topic.id}.html`} active="legacy"
+  description={`Reference pages for ${topic.title}: ${topic.pages.length} existing pages in the General Bots reference.`}>
+  <div class="docs-shell">
+    <aside class="sidebar">
+      <ReferenceTopics current={topic} />
+    </aside>
+    <main id="main" class="doc-grid no-rail">
+      <div class="doc-main">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/books/#editions">All books</a>
+          <span class="sep">/</span>
+          <a href={referenceUrl}>Reference index</a>
+          <span class="sep">/</span>
+          <span>{topic.title}</span>
+        </nav>
+        <article class="prose">
+          <span hidden data-pagefind-meta="book">Reference</span>
+          <p class="eyebrow">{topic.pages.length} references</p>
+          <h1 class="page-title" data-pagefind-meta="title" data-page-slug={`reference/topics/${topic.id}`}>{topic.title}</h1>
+          <p class="topic-intro">Choose a page in this topic. Every link opens an existing reference page; the topic tree stays on the left.</p>
+          {group && (
+            <p class="topic-guide">Part of <a href={`/${group.book}/en/`}>{bookMeta(group.book)?.name} guide →</a></p>
+          )}
+          <div class="prose-body topic-pages" data-pagefind-body>
+            <ul>
+              {topic.pages.map(page => (
+                <li>
+                  <a href={page.href}>
+                    <strong>{page.title}</strong>
+                    <code>{page.href.replace(/^\//, "").replace(/\.html$/, "")}</code>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      </div>
+    </main>
+  </div>
+</Shell>
+
+<style>
+  .topic-intro { color: var(--muted); margin: 14px 0 0; }
+  .topic-guide { margin: 10px 0 28px; font-size: 14px; }
+  .topic-guide a { text-decoration: underline; text-underline-offset: 4px; }
+  .topic-pages ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .topic-pages li { margin: 0; }
+  .topic-pages a {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .topic-pages a:hover { border-color: var(--mark, var(--accent)); background: var(--surface-solid); }
+  .topic-pages a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .topic-pages strong { font-size: 14px; font-weight: 550; line-height: 1.35; }
+  .topic-pages code {
+    color: var(--muted);
+    font: 11px/1.4 var(--font-mono);
+    background: transparent;
+    border: none;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 720px) {
+    .topic-pages ul { grid-template-columns: 1fr; }
+  }
+</style>
