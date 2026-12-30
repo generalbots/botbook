@@ -9,11 +9,11 @@
 
 ## Overview
 
-Billing is your complete invoicing solution following Microsoft Dynamics nomenclature. Create quotes for opportunities, convert them to invoices, and track payments through to completion.
+Billing is your complete invoicing solution. Create quotes for opportunities, convert them to invoices, and track payments through to completion.
 
 ---
 
-## Key Concepts (Dynamics Nomenclature)
+## Key Concepts
 
 | Entity | Description |
 |--------|-------------|

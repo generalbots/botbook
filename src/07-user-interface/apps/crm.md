@@ -9,11 +9,11 @@
 
 ## Overview
 
-CRM is your complete sales management solution following Microsoft Dynamics nomenclature. Track leads through qualification, manage opportunities in a visual pipeline, and convert them to accounts and contacts when deals close.
+CRM is your complete sales management solution. Track leads through qualification, manage opportunities in a visual pipeline, and convert them to accounts and contacts when deals close.
 
 ---
 
-## Key Concepts (Dynamics Nomenclature)
+## Key Concepts
 
 | Entity | Description |
 |--------|-------------|

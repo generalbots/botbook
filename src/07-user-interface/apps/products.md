@@ -9,11 +9,11 @@
 
 ## Overview
 
-Products is your catalog management solution following Microsoft Dynamics nomenclature. Maintain your product inventory, service offerings, and price lists for use across CRM quotes and billing invoices.
+Products is your catalog management solution. Maintain your product inventory, service offerings, and price lists for use across CRM quotes and billing invoices.
 
 ---
 
-## Key Concepts (Dynamics Nomenclature)
+## Key Concepts
 
 | Entity | Description |
 |--------|-------------|
