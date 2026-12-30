@@ -12,7 +12,7 @@ const { current } = Astro.props;
   <ul>
     {topics.map((topic) => (
       <li>
-        <a href={`${current ? referenceUrl : ""}#${topic.id}`}
+        <a href={`/reference/topics/${topic.id}.html`}
            aria-current={topic === current ? "location" : undefined}>
           {topic.title}<span>{topic.pages.length}</span>
         </a>

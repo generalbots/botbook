@@ -180,9 +180,20 @@ for (const { href, pageSlug } of refs) {
   assert.ok(page.includes("data-pagefind-body"), href);
   const sidebar = links(page.match(/<nav [^>]*aria-label="Reference topics"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "");
   assert.equal(sidebar.size, topics.size + 1, href);
-  for (const id of topics) assert.ok(sidebar.has(indexUrl + "#" + id), href);
+  for (const id of topics) assert.ok(sidebar.has("/reference/topics/" + id + ".html"), href);
   assert.ok(page.includes(`data-page-slug="${pageSlug}"`), `Wrong page at ${href}`);
   backlinks.set(href, links(page));
+}
+
+for (const id of topics) {
+  const topicHref = "/reference/topics/" + id + ".html";
+  const topicPage = read(topicHref);
+  assert.ok(topicPage.includes(`data-page-slug="reference/topics/${id}"`), topicHref);
+  const sidebar = links(topicPage.match(/<nav [^>]*aria-label="Reference topics"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "");
+  assert.equal(sidebar.size, topics.size + 1, topicHref);
+  for (const target of topics) assert.ok(sidebar.has("/reference/topics/" + target + ".html"), topicHref);
+  checkPage(topicPage, topicHref);
+  assert.ok(topicPage.includes('data-pagefind-body'), topicHref);
 }
 
 // Check actual deep links, including alternate BASIC spellings and case-sensitive routes.
