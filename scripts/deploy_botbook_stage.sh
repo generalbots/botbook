@@ -8,7 +8,7 @@ mkdir -p docs.generalbots.org.new
 tar -xzf /tmp/docs-book.tar.gz -C docs.generalbots.org.new
 pages="$(find docs.generalbots.org.new -name '*.html' | wc -l)"
 test "$pages" -ge 780
-grep -q 'General Bots Documentation' docs.generalbots.org.new/index.html
+grep -q 'General Bots Reference' docs.generalbots.org.new/index.html
 test -f docs.generalbots.org.new/01-getting-started/overview.html
 test -n "$(find docs.generalbots.org.new -maxdepth 1 -name 'searchindex-*.js' -print -quit)"
 
