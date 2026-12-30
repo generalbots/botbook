@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General Bots Roadmap 2018-2026 — historical plan, audited against commits</title>
+<meta name="description" content="Historical 2018–2026 General Bots roadmap audited against the git commit history of generalbots/generalbots.">
+<style>
+:root { color-scheme: light dark; --bg:#0b1020; --panel:#121a2f; --card:#151f38; --border:#2a3a60; --fg:#e8eefc; --muted:#a9b7d6; --accent:#67c7ff; --green:#3ddc97; --amber:#ffbf69; --red:#ff7a90; --purple:#b99cff; }
+@media (prefers-color-scheme: light) { :root { --bg:#f4f7fc; --panel:#ffffff; --card:#ffffff; --border:#d8e1f0; --fg:#14213d; --muted:#52627f; --accent:#0969da; --green:#137333; --amber:#9a6700; --red:#b42318; --purple:#6f42c1; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+a { color:var(--accent); }
+.wrap { max-width:1240px; margin:0 auto; padding:32px 20px 80px; }
+header.top { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:28px; margin-bottom:22px; }
+h1 { margin:0 0 8px; font-size:clamp(1.7rem,4vw,2.6rem); letter-spacing:-.02em; }
+.lede { color:var(--muted); max-width:92ch; margin:8px 0 0; }
+.audit { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.pill { border:1px solid var(--border); border-radius:999px; padding:6px 12px; background:var(--card); font-size:13px; color:var(--muted); }
+.pill strong { color:var(--fg); }
+.warning { margin-top:16px; padding:12px 14px; border-left:3px solid var(--amber); background:var(--card); border-radius:8px; color:var(--muted); }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:18px 0 4px; }
+.stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.stat b { display:block; font-size:1.7rem; }
+.stat span { color:var(--muted); font-size:13px; }
+.controls { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:8px; padding:14px 0; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(8px); }
+.controls input, .controls select { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font:inherit; }
+.controls input { flex:1 1 240px; }
+.period { margin:30px 0; }
+.period-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px; }
+.period-head h2 { margin:0; font-size:1.25rem; }
+.period-note { margin:4px 0 0; color:var(--muted); font-size:13px; }
+.count { color:var(--muted); font-size:13px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:14px; }
+.card { background:var(--card); border:1px solid var(--border); border-left:4px solid var(--green); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.card.status-partial { border-left-color:var(--amber); }
+.card.status-unverified { border-left-color:var(--red); }
+.card-head { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.card h3 { margin:0; font-size:1.02rem; }
+.badge { display:inline-block; border-radius:999px; padding:2px 8px; font-size:11px; white-space:nowrap; border:1px solid var(--border); }
+.st-verified { color:var(--green); border-color:color-mix(in srgb,var(--green),transparent 55%); }
+.st-partial { color:var(--amber); border-color:color-mix(in srgb,var(--amber),transparent 55%); }
+.st-unverified { color:var(--red); border-color:color-mix(in srgb,var(--red),transparent 55%); }
+.timing-on-plan { color:var(--green); }
+.timing-earlier, .timing-later { color:var(--purple); }
+.timing-unsupported { color:var(--red); }
+.meta { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; color:var(--muted); font-size:13px; }
+.actual strong { color:var(--fg); }
+.evidence { margin:0; padding-left:19px; color:var(--muted); font-size:13px; }
+.evidence li { margin:4px 0; }
+.sha { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; }
+.note { margin:0; padding:9px 10px; border-radius:8px; background:color-mix(in srgb,var(--panel),var(--bg) 35%); color:var(--muted); font-size:13px; }
+.note strong { color:var(--fg); }
+footer { margin-top:36px; color:var(--muted); font-size:13px; border-top:1px solid var(--border); padding-top:18px; }
+code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.92em; background:color-mix(in srgb,var(--panel),var(--bg) 30%); padding:1px 5px; border-radius:5px; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>General Bots Roadmap 2018-2026 — historical plan</h1>
+  <p class="lede">This is the 2018–2026 planning artifact, kept for the record and <strong>audited against the real commit history</strong> of <a href="https://github.com/generalbots/generalbots">generalbots/generalbots</a>. Planned buckets are preserved; each card states what the commits actually show, with the commit that proves it (or says plainly that no commit was found).</p>
+  <div class="audit">
+    <span class="pill"><strong>Verified:</strong> 2026-12-30</span>
+    <span class="pill"><strong>Main HEAD:</strong> <code>f8c019a56</code></span>
+    <span class="pill"><strong>History audited:</strong> 14,867 commits</span>
+    <span class="pill"><strong>First commit:</strong> 2018-04-21 <code>ce73db22f</code></span>
+    <span class="pill"><strong>BotBook product pin:</strong> <code>d57792e</code></span>
+  </div>
+  <div class="warning"><strong>Not a status source.</strong> This is history. Current product behavior lives in <code>editions/</code> and the generated reference in BotBook; plans belong in GitHub issues. Commit hashes link to <code>generalbots/generalbots</code>.</div>
+  <div class="stats">
+    <div class="stat"><b>84</b><span>plan items audited</span></div>
+    <div class="stat"><b>72</b><span>shipped — commit verified</span></div>
+    <div class="stat"><b>8</b><span>partial / qualified</span></div>
+    <div class="stat"><b>4</b><span>unverified — no commit</span></div>
+    <div class="stat"><b>57</b><span>timing corrected</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <input id="q" type="search" placeholder="Filter by feature, commit hash, or note…" aria-label="Filter items">
+  <select id="status" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    <option value="verified">Shipped — commit verified</option>
+    <option value="partial">Partial / qualified</option>
+    <option value="unverified">Unverified — no commit</option>
+  </select>
+  <select id="timing" aria-label="Filter by timing">
+    <option value="">Any timing</option>
+    <option value="on-plan">On plan</option>
+    <option value="earlier">Landed earlier</option>
+    <option value="later">Landed later</option>
+    <option value="unsupported">Unsupported</option>
+  </select>
+  <select id="period" aria-label="Filter by plan period">
+    <option value="">All plan periods</option>
+    <option value="2018-2024">2018-2024</option><option value="2024">2024</option><option value="2025 H1">2025 H1</option><option value="2025 H2">2025 H2</option><option value="2026 Q1">2026 Q1</option><option value="2026 Q2">2026 Q2</option><option value="2026 Q3">2026 Q3</option><option value="2026 Q4">2026 Q4</option>
+  </select>
+</div>
+
+<main>
+<section class="period" id="period-2018-2024">
+  <div class="period-head">
+    <div>
+      <h2>2018–2024 · planned: Pre-LLM Foundation</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">12 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="package system (.gbai/.gbot/.gbkb/.gbdialog/.gbtheme) 2018-04-21 ce73db22f (2018-04-21) — initial import: node.js server, package.json, .gbai/.gbkb/.gbtheme packages documented in readme. confirmed in the first commit. the package model predates the 2018–2024 window and is still the bot package format today.">
+  <div class="card-head">
+    <h3>Package System (.gbai/.gbot/.gbkb/.gbdialog/.gbtheme)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-04-21</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ce73db22f" target="_blank" rel="noopener">ce73db22f</a> (2018-04-21) — Initial import: Node.js server, package.json, .gbai/.gbkb/.gbtheme packages documented in README.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Confirmed in the first commit. The package model predates the 2018–2024 window and is still the bot package format today.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="talk / hear keywords 2018-12-01 aa9ad46c2 (2018-12-01) — vba dialog loop; hear wrapper automated. f646ba4bc (2019-02-23) — general bots basic 2.0 with new keywords. first landed as vba-compatible dialog primitives in 2018; basic 2.0 followed in 2019.">
+  <div class="card-head">
+    <h3>TALK / HEAR Keywords</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-12-01</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/aa9ad46c2" target="_blank" rel="noopener">aa9ad46c2</a> (2018-12-01) — VBA dialog loop; HEAR wrapper automated.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/f646ba4bc" target="_blank" rel="noopener">f646ba4bc</a> (2019-02-23) — General Bots BASIC 2.0 with new keywords.</li></ul>
+  <p class="note"><strong>Reality check:</strong> First landed as VBA-compatible dialog primitives in 2018; BASIC 2.0 followed in 2019.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2018-2024" data-timing="on-plan" data-search="nlp / bert intent recognition 2018-05-14 · luis; no bert commit 66093890c (2018-05-14) — auto-dispatch to dialog based on intent name (microsoft luis). f2e44df30 (2019-06-21) — luis url update; no bert path or commit exists in the 14,867-commit history. claim corrected: intent recognition shipped on luis/msft nlp in 2018. bert is not evidenced by any commit and was removed from the verified claim.">
+  <div class="card-head">
+    <h3>NLP / BERT Intent Recognition</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-05-14 · LUIS; no BERT commit</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/66093890c" target="_blank" rel="noopener">66093890c</a> (2018-05-14) — Auto-dispatch to dialog based on intent name (Microsoft LUIS).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/f2e44df30" target="_blank" rel="noopener">f2e44df30</a> (2019-06-21) — LUIS URL update; no BERT path or commit exists in the 14,867-commit history.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Claim corrected: intent recognition shipped on LUIS/MSFT NLP in 2018. BERT is not evidenced by any commit and was removed from the verified claim.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="gpt-3.5 integration 2022-12-15 993a72b04 (2022-12-15) — chatgpt integration. b0b79caa1 (2023-04-09) — gpt-3 automatically generates dialog. 99ed5ad99 (2023-07-23) — openai official channel. first llm integration was dec 2022, inside the planned period but four years after the package system.">
+  <div class="card-head">
+    <h3>GPT-3.5 Integration</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2022-12-15</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/993a72b04" target="_blank" rel="noopener">993a72b04</a> (2022-12-15) — ChatGPT integration.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b0b79caa1" target="_blank" rel="noopener">b0b79caa1</a> (2023-04-09) — GPT-3 automatically generates dialog.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/99ed5ad99" target="_blank" rel="noopener">99ed5ad99</a> (2023-07-23) — OpenAI official channel.</li></ul>
+  <p class="note"><strong>Reality check:</strong> First LLM integration was Dec 2022, inside the planned period but four years after the package system.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="qr code keyword 2023-03-02 64f1a867f (2023-03-02) — hear as qrcode (#171). 756916a22 (2023-03-06) — qrcode keyword introduced (#334). duplicate of the 2023 work; not a 2025–26 feature.">
+  <div class="card-head">
+    <h3>QR CODE Keyword</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2023-03-02</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/64f1a867f" target="_blank" rel="noopener">64f1a867f</a> (2023-03-02) — HEAR AS qrcode (#171).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/756916a22" target="_blank" rel="noopener">756916a22</a> (2023-03-06) — QRCODE keyword introduced (#334).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Duplicate of the 2023 work; not a 2025–26 feature.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="set schedule keyword 2020-11-14 → 2021-08-09 63b3dd13c (2020-11-14) — set schedule keyword started. 1319111da (2021-08-09) — new set schedule keyword. scheduling shipped five years before the planned 2025 h1 automation item.">
+  <div class="card-head">
+    <h3>SET SCHEDULE Keyword</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-11-14 → 2021-08-09</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/63b3dd13c" target="_blank" rel="noopener">63b3dd13c</a> (2020-11-14) — SET SCHEDULE keyword started.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/1319111da" target="_blank" rel="noopener">1319111da</a> (2021-08-09) — New SET SCHEDULE keyword.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Scheduling shipped five years before the planned 2025 H1 automation item.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="later" data-search="llm keyword 2025-10-06 7eba79ac8 (2025-10-06) — rust migration adds src/basic/keywords/llm_keyword.rs. re-dated: the rust llm keyword is in the initial rust migration (oct 2025), not 2018–2024. earlier node gpt functions existed, but this plan item is only commit-proven in 2025.">
+  <div class="card-head">
+    <h3>LLM Keyword</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Rust migration adds src/basic/keywords/llm_keyword.rs.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated: the Rust LLM keyword is in the initial Rust migration (Oct 2025), not 2018–2024. Earlier Node GPT functions existed, but this plan item is only commit-proven in 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="node.js core 2018-04-21 ce73db22f (2018-04-21) — initial import: typescript/node server (engines.node &gt;= 8.9.4, express 4.16). retired on 2025-10-06 by 7eba79ac8 (migration to rust and free from azure).">
+  <div class="card-head">
+    <h3>Node.js Core</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-04-21</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ce73db22f" target="_blank" rel="noopener">ce73db22f</a> (2018-04-21) — Initial import: TypeScript/Node server (engines.node &gt;= 8.9.4, Express 4.16).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Retired on 2025-10-06 by 7eba79ac8 (Migration to Rust and free from Azure).</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="azure bot service 2018-04-21 → 2018-04-25 ce73db22f (2018-04-21) — botbuilder 3.14 dependency. ae6c8019e (2018-04-25) — azure deploy in progress. azure coupling was removed in the 2025-10-06 rust migration (7eba79ac8: “free from azure”).">
+  <div class="card-head">
+    <h3>Azure Bot Service</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-04-21 → 2018-04-25</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ce73db22f" target="_blank" rel="noopener">ce73db22f</a> (2018-04-21) — botbuilder 3.14 dependency.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ae6c8019e" target="_blank" rel="noopener">ae6c8019e</a> (2018-04-25) — Azure deploy in progress.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Azure coupling was removed in the 2025-10-06 Rust migration (7eba79ac8: “free from Azure”).</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="directline api 2018-05-12 ca25d6bab (2018-05-12) — whatsapp directline client working in preview. ae57d8b8c (2018-05-16) — directline receive fixes. early node.js channel protocol; not present in the rust edition.">
+  <div class="card-head">
+    <h3>DirectLine API</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-05-12</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ca25d6bab" target="_blank" rel="noopener">ca25d6bab</a> (2018-05-12) — WhatsApp DirectLine client working in preview.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ae57d8b8c" target="_blank" rel="noopener">ae57d8b8c</a> (2018-05-16) — DirectLine receive fixes.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Early Node.js channel protocol; not present in the Rust edition.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="ms teams bot 2020-10-18 385f1fcac (2020-10-18) — broadcast for ms teams available. ba0a63157 (2020-12-10) — ms teams integration improvements. reality correction: teams existed in 2020, despite a duplicate 2026 q1 row in the merged complete plan. the rust crate is botmsteams.">
+  <div class="card-head">
+    <h3>MS Teams Bot</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-10-18</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/385f1fcac" target="_blank" rel="noopener">385f1fcac</a> (2020-10-18) — Broadcast for MS Teams available.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ba0a63157" target="_blank" rel="noopener">ba0a63157</a> (2020-12-10) — MS Teams integration improvements.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Reality correction: Teams existed in 2020, despite a duplicate 2026 Q1 row in the merged complete plan. The Rust crate is botmsteams.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2018-2024" data-timing="on-plan" data-search="web server 2018-04-21 ce73db22f (2018-04-21) — express 4.16 web server in package.json. rust http server was actix-web at migration (2025-10-06), then migrated to axum in a1fdd8d4c (2025-11-20).">
+  <div class="card-head">
+    <h3>Web Server</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-04-21</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ce73db22f" target="_blank" rel="noopener">ce73db22f</a> (2018-04-21) — Express 4.16 web server in package.json.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Rust HTTP server was Actix-Web at migration (2025-10-06), then migrated to Axum in a1fdd8d4c (2025-11-20).</p>
+</article>
+  </div>
+</section><section class="period" id="period-2024">
+  <div class="period-head">
+    <div>
+      <h2>2024 · planned: v6 Rust Foundation</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">8 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="migration v5 → v6 2025-10-06 1866ea1f8 (2025-10-06) — bump version to 5.1.1. 7eba79ac8 (2025-10-06) — migration to rust and free from azure. 4db9da649 (2025-12-10) — bootstrap started! 6.1.0. re-dated: v6/rust migration happened in october 2025, not 2024.">
+  <div class="card-head">
+    <h3>Migration v5 → v6</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/1866ea1f8" target="_blank" rel="noopener">1866ea1f8</a> (2025-10-06) — Bump version to 5.1.1.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Migration to Rust and free from Azure.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4db9da649" target="_blank" rel="noopener">4db9da649</a> (2025-12-10) — Bootstrap started! 6.1.0.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated: v6/Rust migration happened in October 2025, not 2024.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="node.js → rust rewrite 2025-10-06 7eba79ac8 (2025-10-06) — first cargo.toml and rust src/ tree; removes azure and node server. the repository ran on node.js/typescript from 2018-04-21 until this commit in october 2025.">
+  <div class="card-head">
+    <h3>Node.js → Rust Rewrite</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — First Cargo.toml and Rust src/ tree; removes Azure and Node server.</li></ul>
+  <p class="note"><strong>Reality check:</strong> The repository ran on Node.js/TypeScript from 2018-04-21 until this commit in October 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="new rust architecture 2025-10-06 → 2026-05-12 7eba79ac8 (2025-10-06) — initial rust workspace. 271db52e9 (2026-04-19) — major workspace reorganization. 75494cd64 (2026-05-07) — extract 44 feature crates + 7 core crates. 8bb83d6a3 (2026-05-12) — move 67 feature crates into botserver/crates/. architecture arrived oct 2025 and was reshaped into the crate layout in apr–may 2026.">
+  <div class="card-head">
+    <h3>New Rust Architecture</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06 → 2026-05-12</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Initial Rust workspace.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/271db52e9" target="_blank" rel="noopener">271db52e9</a> (2026-04-19) — Major workspace reorganization.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/75494cd64" target="_blank" rel="noopener">75494cd64</a> (2026-05-07) — Extract 44 feature crates + 7 core crates.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/8bb83d6a3" target="_blank" rel="noopener">8bb83d6a3</a> (2026-05-12) — Move 67 feature crates into botserver/crates/.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Architecture arrived Oct 2025 and was reshaped into the crate layout in Apr–May 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="minimal flow mvp 2025-10-12 → 2025-12-01 7fff2a91a (2025-10-12) — answering in web using streaming. b09044952 (2025-11-29) — htmx enters. 4d8713485 (2025-12-01) — svg ui. no 2024 commit exists; first usable rust web flow is oct–dec 2025.">
+  <div class="card-head">
+    <h3>Minimal Flow MVP</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-12 → 2025-12-01</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7fff2a91a" target="_blank" rel="noopener">7fff2a91a</a> (2025-10-12) — Answering in Web using streaming.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b09044952" target="_blank" rel="noopener">b09044952</a> (2025-11-29) — HTMX enters.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4d8713485" target="_blank" rel="noopener">4d8713485</a> (2025-12-01) — SVG UI.</li></ul>
+  <p class="note"><strong>Reality check:</strong> No 2024 commit exists; first usable Rust web flow is Oct–Dec 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="postgresql + diesel orm 2025-10-06 → 2025-11-12 7eba79ac8 (2025-10-06) — postgresql via sqlx at initial rust migration. 85b980672 (2025-11-01) — replace raw sql with diesel query for bot config. 39464a285 (2025-11-12) — add diesel_migrations. stack claim corrected for history: initial rust used sqlx; diesel arrived nov 1–12, 2025. current authority is diesel with diesel_migrations.">
+  <div class="card-head">
+    <h3>PostgreSQL + Diesel ORM</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06 → 2025-11-12</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — PostgreSQL via SQLx at initial Rust migration.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/85b980672" target="_blank" rel="noopener">85b980672</a> (2025-11-01) — Replace raw SQL with Diesel query for bot config.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/39464a285" target="_blank" rel="noopener">39464a285</a> (2025-11-12) — Add diesel_migrations.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Stack claim corrected for history: initial Rust used SQLx; Diesel arrived Nov 1–12, 2025. Current authority is Diesel with diesel_migrations.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="auto-bootstrap system 2025-10-18 → 2025-12-10 dd99176bd (2025-10-18) — new bootstrap engine. b05b5cfac (2025-11-05) — enable bootstrap and package_manager. 4db9da649 (2025-12-10) — bootstrap started! 6.1.0. bootstrap began oct 2025; the 6.1.0 bootstrap landed dec 2025.">
+  <div class="card-head">
+    <h3>Auto-Bootstrap System</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-18 → 2025-12-10</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/dd99176bd" target="_blank" rel="noopener">dd99176bd</a> (2025-10-18) — New bootstrap engine.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b05b5cfac" target="_blank" rel="noopener">b05b5cfac</a> (2025-11-05) — Enable bootstrap and package_manager.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4db9da649" target="_blank" rel="noopener">4db9da649</a> (2025-12-10) — Bootstrap started! 6.1.0.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Bootstrap began Oct 2025; the 6.1.0 bootstrap landed Dec 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="vault secrets management 2025-12-07 → 2025-12-10 efa1e169c (2025-12-07) — implement mtls for vault access (vaultrs dependency). 3f7d68526 (2025-12-09) — initialize secretsmanager after vault starts. 4db9da649 (2025-12-10) — vault integrated in 6.1.0 bootstrap. vault arrived in december 2025, not 2024.">
+  <div class="card-head">
+    <h3>Vault Secrets Management</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-07 → 2025-12-10</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/efa1e169c" target="_blank" rel="noopener">efa1e169c</a> (2025-12-07) — Implement mTLS for Vault access (vaultrs dependency).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/3f7d68526" target="_blank" rel="noopener">3f7d68526</a> (2025-12-09) — Initialize SecretsManager after Vault starts.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4db9da649" target="_blank" rel="noopener">4db9da649</a> (2025-12-10) — Vault integrated in 6.1.0 bootstrap.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Vault arrived in December 2025, not 2024.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2024" data-timing="later" data-search="basic htmx ui 2025-11-29 → 2025-12-01 b09044952 (2025-11-29) — htmx enters. 22853e936 (2025-11-29) — more htmx. 4d8713485 (2025-12-01) — svg ui. htmx ui is nov–dec 2025 work.">
+  <div class="card-head">
+    <h3>Basic HTMX UI</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-29 → 2025-12-01</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b09044952" target="_blank" rel="noopener">b09044952</a> (2025-11-29) — HTMX enters.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/22853e936" target="_blank" rel="noopener">22853e936</a> (2025-11-29) — More HTMX.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4d8713485" target="_blank" rel="noopener">4d8713485</a> (2025-12-01) — SVG UI.</li></ul>
+  <p class="note"><strong>Reality check:</strong> HTMX UI is Nov–Dec 2025 work.</p>
+</article>
+  </div>
+</section><section class="period" id="period-2025-H1">
+  <div class="period-head">
+    <div>
+      <h2>2025 H1 · planned: Rust Migration</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">10 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="later" data-search="basic engine (70+ keywords) 2025-10-06 → 2025-12-05 7eba79ac8 (2025-10-06) — rust src/basic ported at migration. b8429e218 (2025-12-05) — unified keywords with spaces, on error resume next, unified delete. re-dated from h1 to q4 2025. current keyword crates are botbasic_core/ai/comms/data/system.">
+  <div class="card-head">
+    <h3>BASIC Engine (70+ keywords)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06 → 2025-12-05</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Rust src/basic ported at migration.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b8429e218" target="_blank" rel="noopener">b8429e218</a> (2025-12-05) — Unified keywords with spaces, ON ERROR RESUME NEXT, unified DELETE.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated from H1 to Q4 2025. Current keyword crates are botbasic_core/ai/comms/data/system.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="later" data-search="system automation (cron) 2020-11-14 → 2025-11-03 63b3dd13c (2020-11-14) — node set schedule keyword started. cab98d6b6 (2025-11-02) — add bot_id to system_automations and schedule handling. 6dcccd63d (2025-11-03) — cron matching and job locking. automation existed in node years earlier; the rust automation/scheduler is nov 2025.">
+  <div class="card-head">
+    <h3>System Automation (cron)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-11-14 → 2025-11-03</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/63b3dd13c" target="_blank" rel="noopener">63b3dd13c</a> (2020-11-14) — Node SET SCHEDULE keyword started.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/cab98d6b6" target="_blank" rel="noopener">cab98d6b6</a> (2025-11-02) — Add bot_id to system_automations and schedule handling.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/6dcccd63d" target="_blank" rel="noopener">6dcccd63d</a> (2025-11-03) — Cron matching and job locking.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Automation existed in Node years earlier; the Rust automation/scheduler is Nov 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="later" data-search="web chat channel 2025-10-12 7fff2a91a (2025-10-12) — answering in web using streaming. 41a7d4fac (2025-10-13) — new features for start.bas / web ui. b09044952 (2025-11-29) — htmx enters. rust web chat starts oct 2025, not h1 2025.">
+  <div class="card-head">
+    <h3>Web Chat Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-12</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7fff2a91a" target="_blank" rel="noopener">7fff2a91a</a> (2025-10-12) — Answering in Web using streaming.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/41a7d4fac" target="_blank" rel="noopener">41a7d4fac</a> (2025-10-13) — New features for start.bas / web UI.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b09044952" target="_blank" rel="noopener">b09044952</a> (2025-11-29) — HTMX enters.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Rust web chat starts Oct 2025, not H1 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="later" data-search="llm integration (multi-provider) 2022-12-15 → 2025-10-12 993a72b04 (2022-12-15) — node chatgpt integration. 50da392ce (2025-10-12) — migrate to web/index.html and openai client. c44c973ca (2025-10-12) — new llm provider. node integration predates the plan; rust multi-provider llm integration is oct 2025.">
+  <div class="card-head">
+    <h3>LLM Integration (multi-provider)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2022-12-15 → 2025-10-12</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/993a72b04" target="_blank" rel="noopener">993a72b04</a> (2022-12-15) — Node ChatGPT integration.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/50da392ce" target="_blank" rel="noopener">50da392ce</a> (2025-10-12) — Migrate to web/index.html and OpenAI client.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/c44c973ca" target="_blank" rel="noopener">c44c973ca</a> (2025-10-12) — New LLM provider.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Node integration predates the plan; Rust multi-provider LLM integration is Oct 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="on-plan" data-search="drive storage (s3) 2025-04-15 → 2026-02-19 94032ba5f (2025-04-15) — integrate minio client for file handling. 2ab40f17a (2025-10-28) — migration to apache opendal. bfb36c4cb (2025-10-30) — replace opendal with aws sdk for s3. f1a6edff6 (2026-02-19) — implement s3 handlers (list/read/write/delete). minio landed apr 2025 (h1); rust s3 handlers completed feb 2026.">
+  <div class="card-head">
+    <h3>Drive Storage (S3)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-04-15 → 2026-02-19</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/94032ba5f" target="_blank" rel="noopener">94032ba5f</a> (2025-04-15) — Integrate MinIO client for file handling.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/2ab40f17a" target="_blank" rel="noopener">2ab40f17a</a> (2025-10-28) — Migration to Apache OpenDAL.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/bfb36c4cb" target="_blank" rel="noopener">bfb36c4cb</a> (2025-10-30) — Replace OpenDAL with AWS SDK for S3.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/f1a6edff6" target="_blank" rel="noopener">f1a6edff6</a> (2026-02-19) — Implement S3 handlers (list/read/write/delete).</li></ul>
+  <p class="note"><strong>Reality check:</strong> MinIO landed Apr 2025 (H1); Rust S3 handlers completed Feb 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="earlier" data-search="email system (imap/smtp) 2021-03-20 → 2026-09-11 2e211a68a (2021-03-20) — new send mail keyword (node). 7eba79ac8 (2025-10-06) — rust email module in migration. e175af056 (2025-11-21) — email account management ui. a0e2f182d (2026-09-11) — oauth2 mailboxes, caldav sync and persistent bookings. email predates the plan; rust port oct 2025; oauth2 mailboxes sep 2026.">
+  <div class="card-head">
+    <h3>Email System (IMAP/SMTP)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2021-03-20 → 2026-09-11</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/2e211a68a" target="_blank" rel="noopener">2e211a68a</a> (2021-03-20) — New SEND MAIL keyword (Node).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Rust email module in migration.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e175af056" target="_blank" rel="noopener">e175af056</a> (2025-11-21) — Email account management UI.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a0e2f182d" target="_blank" rel="noopener">a0e2f182d</a> (2026-09-11) — OAuth2 mailboxes, CalDAV sync and persistent bookings.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Email predates the plan; Rust port Oct 2025; OAuth2 mailboxes Sep 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="later" data-search="rest api 2025-11-20 → 2025-12-10 7eba79ac8 (2025-10-06) — initial rust api on actix-web. a1fdd8d4c (2025-11-20) — migrate http api from actix to axum. fe6c11912 (2025-11-27) — distribute routes into feature modules. b93353d33 (2025-12-10) — add missing api endpoints for ui suite screens. http stack correction: actix-web initially; axum from 2025-11-20.">
+  <div class="card-head">
+    <h3>REST API</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-20 → 2025-12-10</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Initial Rust API on Actix-Web.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a1fdd8d4c" target="_blank" rel="noopener">a1fdd8d4c</a> (2025-11-20) — Migrate HTTP API from Actix to Axum.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/fe6c11912" target="_blank" rel="noopener">fe6c11912</a> (2025-11-27) — Distribute routes into feature modules.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b93353d33" target="_blank" rel="noopener">b93353d33</a> (2025-12-10) — Add missing API endpoints for UI suite screens.</li></ul>
+  <p class="note"><strong>Reality check:</strong> HTTP stack correction: Actix-Web initially; Axum from 2025-11-20.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="later" data-search="telegram channel 2026-09-11 → 2026-12-27 c25afeeea (2026-09-11) — ingest inbound telegram media and file it in drive. f5160c1f1 (2026-09-12) — fix unreachable inbound telegram webhook. 8cfcf92d0 (2026-12-27) — telegram provider adapter (integrations mvp). re-dated by over a year: no telegram channel code appears in the 2025 history; first channel commits are sep 2026.">
+  <div class="card-head">
+    <h3>Telegram Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-09-11 → 2026-12-27</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/c25afeeea" target="_blank" rel="noopener">c25afeeea</a> (2026-09-11) — Ingest inbound Telegram media and file it in Drive.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/f5160c1f1" target="_blank" rel="noopener">f5160c1f1</a> (2026-09-12) — Fix unreachable inbound Telegram webhook.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/8cfcf92d0" target="_blank" rel="noopener">8cfcf92d0</a> (2026-12-27) — Telegram provider adapter (Integrations MVP).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated by over a year: no Telegram channel code appears in the 2025 history; first channel commits are Sep 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="earlier" data-search="pdf generation 2021-04-03 → 2025-11-30 228a75c92 (2021-04-03) — new pdf player. 5b92912fe (2022-06-04) — as image / as pdf keywords. 03d7e462d (2025-11-30) — rust generate-pdf documentation and keyword surface. pdf support predates 2025; rust generate-pdf work appears nov 2025.">
+  <div class="card-head">
+    <h3>PDF Generation</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2021-04-03 → 2025-11-30</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/228a75c92" target="_blank" rel="noopener">228a75c92</a> (2021-04-03) — New PDF player.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/5b92912fe" target="_blank" rel="noopener">5b92912fe</a> (2022-06-04) — AS IMAGE / AS PDF keywords.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/03d7e462d" target="_blank" rel="noopener">03d7e462d</a> (2025-11-30) — Rust generate-PDF documentation and keyword surface.</li></ul>
+  <p class="note"><strong>Reality check:</strong> PDF support predates 2025; Rust generate-PDF work appears Nov 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H1" data-timing="earlier" data-search="whatsapp channel 2018-05-07 316217b98 (2018-05-07) — started whatsapp interface. ca25d6bab (2018-05-12) — whatsapp directline client working in preview. 7eba79ac8 (2025-10-06) — rust whatsapp module in migration. reality correction: whatsapp is a 2018 feature, not 2025 h1. rust port arrived oct 2025.">
+  <div class="card-head">
+    <h3>WhatsApp Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-05-07</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/316217b98" target="_blank" rel="noopener">316217b98</a> (2018-05-07) — Started WhatsApp interface.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ca25d6bab" target="_blank" rel="noopener">ca25d6bab</a> (2018-05-12) — WhatsApp DirectLine client working in preview.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Rust WhatsApp module in migration.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Reality correction: WhatsApp is a 2018 feature, not 2025 H1. Rust port arrived Oct 2025.</p>
+</article>
+  </div>
+</section><section class="period" id="period-2025-H2">
+  <div class="period-head">
+    <div>
+      <h2>2025 H2 · planned: Features &amp; Autotask</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">12 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="tasks ai autonomous (autotask) 2025-12-12 → 2025-12-27 755823739 (2025-12-12) — add auto task system: intent compiler, mcp client, safety layer. 8b589793b (2025-12-27) — autotask with intent classification and app generation. 82c3038b2 (2025-12-27) — complete autotask flow with llm-based app generation. landed in q4 2025, inside h2 2025.">
+  <div class="card-head">
+    <h3>Tasks AI Autonomous (AUTOTASK)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-12 → 2025-12-27</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/755823739" target="_blank" rel="noopener">755823739</a> (2025-12-12) — Add Auto Task system: Intent Compiler, MCP Client, Safety Layer.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/8b589793b" target="_blank" rel="noopener">8b589793b</a> (2025-12-27) — AutoTask with intent classification and app generation.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/82c3038b2" target="_blank" rel="noopener">82c3038b2</a> (2025-12-27) — Complete AutoTask flow with LLM-based app generation.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed in Q4 2025, inside H2 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="earlier" data-search="knowledge base (vector) 2018-04-24 → 2025-10-18 cfde47ab4 (2018-04-24) — kb improvements in node edition. a6671e813 (2025-10-18) — rust knowledge management, kb and tools. 99bf5ee7c (2025-12-29) — remove embedding columns from postgresql; qdrant handles vector storage. kb existed since 2018; rust kb and tools landed oct 2025.">
+  <div class="card-head">
+    <h3>Knowledge Base (Vector)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-04-24 → 2025-10-18</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/cfde47ab4" target="_blank" rel="noopener">cfde47ab4</a> (2018-04-24) — KB improvements in Node edition.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a6671e813" target="_blank" rel="noopener">a6671e813</a> (2025-10-18) — Rust knowledge management, KB and tools.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/99bf5ee7c" target="_blank" rel="noopener">99bf5ee7c</a> (2025-12-29) — Remove embedding columns from PostgreSQL; Qdrant handles vector storage.</li></ul>
+  <p class="note"><strong>Reality check:</strong> KB existed since 2018; Rust KB and tools landed Oct 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="vector database (qdrant) 2025-10-06 → 2025-12-29 7eba79ac8 (2025-10-06) — qdrant-client and langchain-rust/qdrant in initial cargo.toml. a6671e813 (2025-10-18) — src/kb/qdrant_client.rs. 99bf5ee7c (2025-12-29) — qdrant becomes the authoritative vector store. qdrant is in the oct 2025 rust foundation, not a later add-on.">
+  <div class="card-head">
+    <h3>Vector Database (Qdrant)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06 → 2025-12-29</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — qdrant-client and langchain-rust/qdrant in initial Cargo.toml.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a6671e813" target="_blank" rel="noopener">a6671e813</a> (2025-10-18) — src/kb/qdrant_client.rs.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/99bf5ee7c" target="_blank" rel="noopener">99bf5ee7c</a> (2025-12-29) — Qdrant becomes the authoritative vector store.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Qdrant is in the Oct 2025 Rust foundation, not a later add-on.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="tools system (mcp) 2025-10-18 → 2025-12-13 a6671e813 (2025-10-18) — add tool / list tools / remove tool keywords and compiler. 755823739 (2025-12-12) — mcp client in auto task system. 69dc70ac8 (2025-12-13) — mcp server support via mcp.csv. tools landed oct 2025; mcp client/configuration followed in dec 2025.">
+  <div class="card-head">
+    <h3>Tools System (MCP)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-18 → 2025-12-13</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a6671e813" target="_blank" rel="noopener">a6671e813</a> (2025-10-18) — ADD TOOL / LIST TOOLS / REMOVE TOOL keywords and compiler.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/755823739" target="_blank" rel="noopener">755823739</a> (2025-12-12) — MCP Client in Auto Task system.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/69dc70ac8" target="_blank" rel="noopener">69dc70ac8</a> (2025-12-13) — MCP server support via mcp.csv.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Tools landed Oct 2025; MCP client/configuration followed in Dec 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="ui minimal suite 2025-11-29 → 2025-12-10 b09044952 (2025-11-29) — htmx enters. 4d8713485 (2025-12-01) — svg ui. bae505473 (2025-12-10) — static file serving for suite ui. suite ui appeared nov–dec 2025.">
+  <div class="card-head">
+    <h3>UI Minimal Suite</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-29 → 2025-12-10</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b09044952" target="_blank" rel="noopener">b09044952</a> (2025-11-29) — HTMX enters.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4d8713485" target="_blank" rel="noopener">4d8713485</a> (2025-12-01) — SVG UI.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/bae505473" target="_blank" rel="noopener">bae505473</a> (2025-12-10) — Static file serving for suite UI.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Suite UI appeared Nov–Dec 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="app generator 2025-12-27 → 2025-12-31 82c3038b2 (2025-12-27) — llm-based app generation in autotask. 4de4c343d (2025-12-28) — app generator llm-only, app logs, web search, designer magic. 1cf4dea15 (2025-12-31) — task ui and minio app generation fix. shipped in late dec 2025.">
+  <div class="card-head">
+    <h3>APP Generator</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-27 → 2025-12-31</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/82c3038b2" target="_blank" rel="noopener">82c3038b2</a> (2025-12-27) — LLM-based app generation in AutoTask.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4de4c343d" target="_blank" rel="noopener">4de4c343d</a> (2025-12-28) — App generator LLM-only, app logs, web search, designer magic.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/1cf4dea15" target="_blank" rel="noopener">1cf4dea15</a> (2025-12-31) — Task UI and MinIO app generation fix.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Shipped in late Dec 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="earlier" data-search="bot generator 2023-07-14 → 2025-10-21 7031d0ed3 (2023-07-14) — create bot working again (node). a67917bc2 (2025-10-21) — enable template bot creation and fix bot schema (rust). bot creation existed in node in 2023; rust template bot creation oct 2025.">
+  <div class="card-head">
+    <h3>BOT Generator</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2023-07-14 → 2025-10-21</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7031d0ed3" target="_blank" rel="noopener">7031d0ed3</a> (2023-07-14) — Create bot working again (Node).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a67917bc2" target="_blank" rel="noopener">a67917bc2</a> (2025-10-21) — Enable template bot creation and fix bot schema (Rust).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Bot creation existed in Node in 2023; Rust template bot creation Oct 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="site generator 2025-10-06 7eba79ac8 (2025-10-06) — initial rust tree includes src/basic/keywords/create_site.rs. present at the start of the rust migration.">
+  <div class="card-head">
+    <h3>SITE Generator</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-10-06</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7eba79ac8" target="_blank" rel="noopener">7eba79ac8</a> (2025-10-06) — Initial Rust tree includes src/basic/keywords/create_site.rs.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Present at the start of the Rust migration.</p>
+</article><article class="card status-unverified" data-status="unverified" data-period="2025 H2" data-timing="unsupported" data-search="landpage generator no commit found no landpage/landing-page keyword, source path or commit message was found in the 14,867-commit history or the head tree. unverified claim; remove from shipped roadmap unless a commit/path is supplied.">
+  <div class="card-head">
+    <h3>LANDPAGE Generator</h3>
+    <span class="badge st-unverified">Unverified — no commit</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>No commit found</strong></span>
+    <span class="badge timing-unsupported">unsupported</span>
+  </div>
+  <ul class="evidence"><li>No landpage/landing-page keyword, source path or commit message was found in the 14,867-commit history or the HEAD tree.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Unverified claim; remove from shipped roadmap unless a commit/path is supplied.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="earlier" data-search="analytics dashboard 2020-01-27 → 2025-12-02 b875ad7c0 (2020-01-27) — node analytics library. 58c6d0c6b (2025-12-02) — split rust analytics into botui module. analytics existed in node in 2020; rust module split dec 2025.">
+  <div class="card-head">
+    <h3>Analytics Dashboard</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-01-27 → 2025-12-02</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b875ad7c0" target="_blank" rel="noopener">b875ad7c0</a> (2020-01-27) — Node analytics library.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/58c6d0c6b" target="_blank" rel="noopener">58c6d0c6b</a> (2025-12-02) — Split Rust analytics into botui module.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Analytics existed in Node in 2020; Rust module split Dec 2025.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="calendar (ical) 2025-11-22 → 2026-09-11 2f996d734 (2025-11-22) — rust calendar feature module. fe6c11912 (2025-11-27) — calendar routes/handlers. 6d68e5017 (2026-06-07) — caldav calendar collection and conflict detection. a0e2f182d (2026-09-11) — oauth2 mailboxes and caldav sync. from the interactive snapshot. module landed nov 2025; caldav sync completed jun–sep 2026.">
+  <div class="card-head">
+    <h3>Calendar (iCal)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-22 → 2026-09-11</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/2f996d734" target="_blank" rel="noopener">2f996d734</a> (2025-11-22) — Rust calendar feature module.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/fe6c11912" target="_blank" rel="noopener">fe6c11912</a> (2025-11-27) — Calendar routes/handlers.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/6d68e5017" target="_blank" rel="noopener">6d68e5017</a> (2026-06-07) — CalDAV calendar collection and conflict detection.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a0e2f182d" target="_blank" rel="noopener">a0e2f182d</a> (2026-09-11) — OAuth2 mailboxes and CalDAV sync.</li></ul>
+  <p class="note"><strong>Reality check:</strong> From the interactive snapshot. Module landed Nov 2025; CalDAV sync completed Jun–Sep 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2025 H2" data-timing="on-plan" data-search="meet (webrtc) 2025-04-26 → 2026-08-16 df33361c5 (2025-04-26) — endpoint for generating livekit meeting tokens. 404fc2022 (2025-11-21) — rust meet module. e253852b3 (2026-08-16) — meeting recording routes, rbac, storage and ui. from the interactive snapshot. livekit meeting tokens started apr 2025; rust module nov 2025; recording aug 2026.">
+  <div class="card-head">
+    <h3>Meet (WebRTC)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-04-26 → 2026-08-16</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/df33361c5" target="_blank" rel="noopener">df33361c5</a> (2025-04-26) — Endpoint for generating LiveKit meeting tokens.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/404fc2022" target="_blank" rel="noopener">404fc2022</a> (2025-11-21) — Rust meet module.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e253852b3" target="_blank" rel="noopener">e253852b3</a> (2026-08-16) — Meeting recording routes, RBAC, storage and UI.</li></ul>
+  <p class="note"><strong>Reality check:</strong> From the interactive snapshot. LiveKit meeting tokens started Apr 2025; Rust module Nov 2025; recording Aug 2026.</p>
+</article>
+  </div>
+</section><section class="period" id="period-2026-Q1">
+  <div class="period-head">
+    <div>
+      <h2>2026 Q1 · planned: Autonomous GO</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">12 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-partial" data-status="partial" data-period="2026 Q1" data-timing="on-plan" data-search="tasks ai go ⭐ 2025-12-12 → no go commit 755823739 (2025-12-12) — auto task system added. 82c3038b2 (2025-12-27) — app generation flow completed. partial: autotask shipped dec 2025, but no commit proves the planned “production autonomous go” milestone. issue #1377 also classified fully autonomous execution as not verified as complete.">
+  <div class="card-head">
+    <h3>Tasks AI GO ⭐</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-12 → no GO commit</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/755823739" target="_blank" rel="noopener">755823739</a> (2025-12-12) — Auto Task system added.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/82c3038b2" target="_blank" rel="noopener">82c3038b2</a> (2025-12-27) — App generation flow completed.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: AutoTask shipped Dec 2025, but no commit proves the planned “production autonomous GO” milestone. Issue #1377 also classified fully autonomous execution as not verified as complete.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="later" data-search="gmail integration 2026-09-11 → 2026-11-01 a0e2f182d (2026-09-11) — oauth2 mailboxes, caldav sync and persistent bookings. f62ef1d19 (2026-11-01) — make connected accounts reachable from chat (gmail, onedrive). 1272119dd (2026-04-04) — unify email sending to emailservice + vault (removes hardcoded gmail defaults). re-dated from q1 to q3/q4 2026.">
+  <div class="card-head">
+    <h3>Gmail Integration</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-09-11 → 2026-11-01</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a0e2f182d" target="_blank" rel="noopener">a0e2f182d</a> (2026-09-11) — OAuth2 mailboxes, CalDAV sync and persistent bookings.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/f62ef1d19" target="_blank" rel="noopener">f62ef1d19</a> (2026-11-01) — Make connected accounts reachable from chat (Gmail, OneDrive).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/1272119dd" target="_blank" rel="noopener">1272119dd</a> (2026-04-04) — Unify email sending to EmailService + Vault (removes hardcoded Gmail defaults).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated from Q1 to Q3/Q4 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="later" data-search="outlook / hotmail 2026-06-05 → 2026-09-11 b3df7b953 (2026-06-05) — rust botsources outlook.rs module. c68ed1a06 (2026-06-05) — m365/sharepoint/teams basic keywords. a0e2f182d (2026-09-11) — oauth2 mailboxes. re-dated from q1 to q2/q3 2026.">
+  <div class="card-head">
+    <h3>Outlook / Hotmail</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-06-05 → 2026-09-11</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b3df7b953" target="_blank" rel="noopener">b3df7b953</a> (2026-06-05) — Rust botsources outlook.rs module.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/c68ed1a06" target="_blank" rel="noopener">c68ed1a06</a> (2026-06-05) — M365/SharePoint/Teams BASIC keywords.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a0e2f182d" target="_blank" rel="noopener">a0e2f182d</a> (2026-09-11) — OAuth2 mailboxes.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated from Q1 to Q2/Q3 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="later" data-search="google drive 2026-10-03 → 2026-11-09 76e80a610 (2026-10-03) — make onedrive and google drive real, visible file backends. ad93be06d (2026-11-09) — save artifacts to google drive / onedrive with target menu. re-dated from q1 to q4 2026.">
+  <div class="card-head">
+    <h3>Google Drive</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-10-03 → 2026-11-09</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/76e80a610" target="_blank" rel="noopener">76e80a610</a> (2026-10-03) — Make OneDrive and Google Drive real, visible file backends.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ad93be06d" target="_blank" rel="noopener">ad93be06d</a> (2026-11-09) — Save artifacts to Google Drive / OneDrive with target menu.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated from Q1 to Q4 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="later" data-search="onedrive 2026-10-03 → 2026-11-17 c3b405e59 (2025-03-05) — removal of onedrive dependencies (node cleanup). 76e80a610 (2026-10-03) — real onedrive and google drive backends. fa404bbd0 (2026-11-17) — split onedrive external module. re-dated from q1 to q4 2026; the old node onedrive dependency had been removed in 2025.">
+  <div class="card-head">
+    <h3>OneDrive</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-10-03 → 2026-11-17</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/c3b405e59" target="_blank" rel="noopener">c3b405e59</a> (2025-03-05) — Removal of OneDrive dependencies (Node cleanup).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/76e80a610" target="_blank" rel="noopener">76e80a610</a> (2026-10-03) — Real OneDrive and Google Drive backends.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/fa404bbd0" target="_blank" rel="noopener">fa404bbd0</a> (2026-11-17) — Split OneDrive external module.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Re-dated from Q1 to Q4 2026; the old Node OneDrive dependency had been removed in 2025.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2026 Q1" data-timing="later" data-search="google calendar 2026-09-11 (caldav/oauth2) 6d68e5017 (2026-06-07) — caldav calendar collection and conflict detection. a0e2f182d (2026-09-11) — oauth2 mailboxes, caldav sync and persistent bookings. partial: no google calendar-specific integration commit was found. calendar caldav sync shipped sep 2026.">
+  <div class="card-head">
+    <h3>Google Calendar</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-09-11 (CalDAV/OAuth2)</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/6d68e5017" target="_blank" rel="noopener">6d68e5017</a> (2026-06-07) — CalDAV calendar collection and conflict detection.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/a0e2f182d" target="_blank" rel="noopener">a0e2f182d</a> (2026-09-11) — OAuth2 mailboxes, CalDAV sync and persistent bookings.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: no Google Calendar-specific integration commit was found. Calendar CalDAV sync shipped Sep 2026.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2026 Q1" data-timing="later" data-search="outlook calendar 2026-10 (provider spec) b3df7b953 (2026-06-05) — rust outlook/m365 modules. outlook_calendar_spec.rs present under botserver/crates/botintegrations/src/providers/generic/productivity/ (first visible in history at 895cffbbe, 2026-10-09, after file splits). partial: an outlook calendar provider spec exists, but no dedicated end-to-end integration commit was isolated.">
+  <div class="card-head">
+    <h3>Outlook Calendar</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-10 (provider spec)</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b3df7b953" target="_blank" rel="noopener">b3df7b953</a> (2026-06-05) — Rust Outlook/M365 modules.</li><li>outlook_calendar_spec.rs present under botserver/crates/botintegrations/src/providers/generic/productivity/ (first visible in history at 895cffbbe, 2026-10-09, after file splits).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: an Outlook Calendar provider spec exists, but no dedicated end-to-end integration commit was isolated.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="earlier" data-search="speech to text 2018-06-01 → 2026-10-07 e63d72125 (2018-06-01) — stt and tts capabilities added to default.gbui. e763cc790 (2020-04-28) — tts/stt on whatsapp channel. 0bb37a214 (2026-10-07) — botmodels voice endpoints/min-max tiers. reality correction: stt existed in 2018. current voice/transcription paths continue through botmodels in 2026.">
+  <div class="card-head">
+    <h3>Speech to Text</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-06-01 → 2026-10-07</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e63d72125" target="_blank" rel="noopener">e63d72125</a> (2018-06-01) — STT and TTS capabilities added to default.gbui.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e763cc790" target="_blank" rel="noopener">e763cc790</a> (2020-04-28) — TTS/STT on WhatsApp channel.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/0bb37a214" target="_blank" rel="noopener">0bb37a214</a> (2026-10-07) — BotModels voice endpoints/min-max tiers.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Reality correction: STT existed in 2018. Current voice/transcription paths continue through BotModels in 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="earlier" data-search="image generation 2023-07-23 → 2026-04-19 45e7a5db6 (2023-07-23) — as image generation fix (node). 11d2804ff (2025-05-09) — image generation options in imageprocessingservices. 271db52e9 (2026-04-19) — botmodels image_service.py in workspace. predates the 2026 q1 plan.">
+  <div class="card-head">
+    <h3>Image Generation</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2023-07-23 → 2026-04-19</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/45e7a5db6" target="_blank" rel="noopener">45e7a5db6</a> (2023-07-23) — AS IMAGE generation fix (Node).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/11d2804ff" target="_blank" rel="noopener">11d2804ff</a> (2025-05-09) — Image generation options in ImageProcessingServices.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/271db52e9" target="_blank" rel="noopener">271db52e9</a> (2026-04-19) — botmodels image_service.py in workspace.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Predates the 2026 Q1 plan.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="later" data-search="vision analysis 2026-04-19 → 2026-06-04 271db52e9 (2026-04-19) — botmodels vision_service.py in workspace. 6a813b8d7 (2026-06-04) — vision app added among enterprise app modules. 5818e2a6b (2026-12-29) — bind desktop analysis to workspace and restore scan routing. landed apr–jun 2026 (q2), later than planned q1.">
+  <div class="card-head">
+    <h3>Vision Analysis</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-04-19 → 2026-06-04</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/271db52e9" target="_blank" rel="noopener">271db52e9</a> (2026-04-19) — botmodels vision_service.py in workspace.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/6a813b8d7" target="_blank" rel="noopener">6a813b8d7</a> (2026-06-04) — Vision app added among enterprise app modules.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/5818e2a6b" target="_blank" rel="noopener">5818e2a6b</a> (2026-12-29) — Bind desktop analysis to workspace and restore scan routing.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed Apr–Jun 2026 (Q2), later than planned Q1.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="earlier" data-search="ms teams channel 2020-10-18 385f1fcac (2020-10-18) — ms teams broadcast available. ba0a63157 (2020-12-10) — ms teams integration improvements. 5801549a0 (2025-12-24) — rust msteams module updated with other modules. duplicate plan row: teams is a 2020 feature, not 2026 q1. rust crate botmsteams exists today.">
+  <div class="card-head">
+    <h3>MS Teams Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-10-18</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/385f1fcac" target="_blank" rel="noopener">385f1fcac</a> (2020-10-18) — MS Teams broadcast available.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ba0a63157" target="_blank" rel="noopener">ba0a63157</a> (2020-12-10) — MS Teams integration improvements.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/5801549a0" target="_blank" rel="noopener">5801549a0</a> (2025-12-24) — Rust msteams module updated with other modules.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Duplicate plan row: Teams is a 2020 feature, not 2026 Q1. Rust crate botmsteams exists today.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q1" data-timing="earlier" data-search="multi-agent system 2025-11-30 → 2026-05-07 235bb189f (2025-11-30) — multi-agent features and implementation plan. 75494cd64 (2026-05-07) — botagent/botagents and other crates extracted. design/features began nov 2025; agent crates are in the 2026 crate layout.">
+  <div class="card-head">
+    <h3>Multi-Agent System</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-30 → 2026-05-07</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/235bb189f" target="_blank" rel="noopener">235bb189f</a> (2025-11-30) — Multi-agent features and implementation plan.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/75494cd64" target="_blank" rel="noopener">75494cd64</a> (2026-05-07) — botagent/botagents and other crates extracted.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Design/features began Nov 2025; agent crates are in the 2026 crate layout.</p>
+</article>
+  </div>
+</section><section class="period" id="period-2026-Q2">
+  <div class="period-head">
+    <div>
+      <h2>2026 Q2 · planned: Collaboration</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">16 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="paper app (ai writing) 2025-11-30 → 2026-08-23 03d7e462d (2025-11-30) — suite app documentation and templates including paper. 58c6d0c6b (2025-12-02) — paper module split into botui. 42cc62b0a (2026-08-23) — suite paper quality refactor. paper existed by dec 2025, earlier than planned q2 2026.">
+  <div class="card-head">
+    <h3>Paper App (AI Writing)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-30 → 2026-08-23</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/03d7e462d" target="_blank" rel="noopener">03d7e462d</a> (2025-11-30) — Suite app documentation and templates including Paper.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/58c6d0c6b" target="_blank" rel="noopener">58c6d0c6b</a> (2025-12-02) — Paper module split into botui.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/42cc62b0a" target="_blank" rel="noopener">42cc62b0a</a> (2026-08-23) — Suite Paper quality refactor.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Paper existed by Dec 2025, earlier than planned Q2 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="later" data-search="research app (ai search) 2026-08-02 58c6d0c6b (2025-12-02) — initial research module/docs split (stub era). 45cf30978 (2026-08-02) — “make research real”; research functionality actually lands. plan date q2 2026 was close, but the commit that made research real is 2026-08-02 (q3).">
+  <div class="card-head">
+    <h3>Research App (AI Search)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-08-02</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/58c6d0c6b" target="_blank" rel="noopener">58c6d0c6b</a> (2025-12-02) — Initial Research module/docs split (stub era).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/45cf30978" target="_blank" rel="noopener">45cf30978</a> (2026-08-02) — “make Research real”; Research functionality actually lands.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Plan date Q2 2026 was close, but the commit that made Research real is 2026-08-02 (Q3).</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="transfer to human 2020-05-02 3e15caa2c (2020-05-02) — transfer to human implemented (node whatsapp). dedcabd60 (2026-06-20) — handoff extracted as its own app crate. feature is from 2020; rust handoff crate extraction is jun 2026.">
+  <div class="card-head">
+    <h3>Transfer to Human</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-05-02</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/3e15caa2c" target="_blank" rel="noopener">3e15caa2c</a> (2020-05-02) — Transfer to human implemented (Node WhatsApp).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/dedcabd60" target="_blank" rel="noopener">dedcabd60</a> (2026-06-20) — Handoff extracted as its own app crate.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Feature is from 2020; Rust handoff crate extraction is Jun 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="llm-assisted attendant 2025-12-05 03c3fd3de (2025-12-05) — llm-assisted attendant features. baa907bd0 (2025-12-05) — multi-channel attendant config (email, phone, teams, google). landed dec 2025, earlier than planned q2 2026.">
+  <div class="card-head">
+    <h3>LLM-Assisted Attendant</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-05</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/03c3fd3de" target="_blank" rel="noopener">03c3fd3de</a> (2025-12-05) — LLM-assisted attendant features.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/baa907bd0" target="_blank" rel="noopener">baa907bd0</a> (2025-12-05) — Multi-channel attendant config (email, phone, teams, google).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed Dec 2025, earlier than planned Q2 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="later" data-search="bot marketplace 2026-08-24 87cfbcee3 (2026-08-24) — ai os adds marketplace crate and related surfaces. 31156419c (2026-08-24) — app store + utility apps on desktop. landed aug 2026 (q3), later than planned q2.">
+  <div class="card-head">
+    <h3>Bot Marketplace</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-08-24</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/87cfbcee3" target="_blank" rel="noopener">87cfbcee3</a> (2026-08-24) — AI OS adds marketplace crate and related surfaces.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/31156419c" target="_blank" rel="noopener">31156419c</a> (2026-08-24) — App Store + utility apps on desktop.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed Aug 2026 (Q3), later than planned Q2.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="compliance suite 2025-11-22 → 2025-11-30 2c4a4f555 (2025-11-22) — security features and compliance checklist/module. 49ed97431 (2025-11-30) — compliance api documentation and template samples. botcompliance crate contains soc2, audit, incident response, backup verification modules. compliance predates 2026 by a year.">
+  <div class="card-head">
+    <h3>Compliance Suite</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-22 → 2025-11-30</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/2c4a4f555" target="_blank" rel="noopener">2c4a4f555</a> (2025-11-22) — Security features and compliance checklist/module.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/49ed97431" target="_blank" rel="noopener">49ed97431</a> (2025-11-30) — Compliance API documentation and template samples.</li><li>botcompliance crate contains SOC2, audit, incident response, backup verification modules.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Compliance predates 2026 by a year.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="analytics reports 2020-01-27 → 2025-12-02 b875ad7c0 (2020-01-27) — node analytics library. 58c6d0c6b (2025-12-02) — rust analytics module. predates plan; mature rust analytics is dec 2025.">
+  <div class="card-head">
+    <h3>Analytics Reports</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2020-01-27 → 2025-12-02</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b875ad7c0" target="_blank" rel="noopener">b875ad7c0</a> (2020-01-27) — Node analytics library.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/58c6d0c6b" target="_blank" rel="noopener">58c6d0c6b</a> (2025-12-02) — Rust analytics module.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Predates plan; mature Rust analytics is Dec 2025.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2026 Q2" data-timing="later" data-search="slack channel 2026-08-23 → 2026-11-02 38c5137ce (2026-08-23) — oauth2 provider wave. 39b4099c0 (2026-11-02) — slack_spec.rs named in provider refactor. partial: slack exists as a provider spec under botintegrations; no dedicated botchannels/slack adapter crate is present at head.">
+  <div class="card-head">
+    <h3>Slack Channel</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-08-23 → 2026-11-02</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/38c5137ce" target="_blank" rel="noopener">38c5137ce</a> (2026-08-23) — OAuth2 provider wave.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/39b4099c0" target="_blank" rel="noopener">39b4099c0</a> (2026-11-02) — slack_spec.rs named in provider refactor.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: Slack exists as a provider spec under botintegrations; no dedicated botchannels/slack adapter crate is present at HEAD.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="later" data-search="discord channel 2026-12-26 436f7d05a (2025-12-04) — oauth login for discord (auth only). c4ab05d04 (2026-12-26) — publish through integrations with vault connections, channel picker and receipts. 6d87ca377 (2026-12-26) — clone provider and mount outbox worker. channel publishing landed dec 2026 (q4), later than planned q2.">
+  <div class="card-head">
+    <h3>Discord Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-12-26</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/436f7d05a" target="_blank" rel="noopener">436f7d05a</a> (2025-12-04) — OAuth login for Discord (auth only).</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/c4ab05d04" target="_blank" rel="noopener">c4ab05d04</a> (2026-12-26) — Publish through Integrations with Vault connections, channel picker and receipts.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/6d87ca377" target="_blank" rel="noopener">6d87ca377</a> (2026-12-26) — Clone provider and mount outbox worker.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Channel publishing landed Dec 2026 (Q4), later than planned Q2.</p>
+</article><article class="card status-unverified" data-status="unverified" data-period="2026 Q2" data-timing="unsupported" data-search="google workspace spreadsheets no commit found no google workspace spreadsheet integration commit was found. the repository has its own sheet app/crate (botsheet). unverified as planned. do not claim google sheets embedding.">
+  <div class="card-head">
+    <h3>Google Workspace spreadsheets</h3>
+    <span class="badge st-unverified">Unverified — no commit</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>No commit found</strong></span>
+    <span class="badge timing-unsupported">unsupported</span>
+  </div>
+  <ul class="evidence"><li>No Google Workspace spreadsheet integration commit was found. The repository has its own Sheet app/crate (botsheet).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Unverified as planned. Do not claim Google Sheets embedding.</p>
+</article><article class="card status-unverified" data-status="unverified" data-period="2026 Q2" data-timing="unsupported" data-search="office online spreadsheets no commit found no office online spreadsheet integration commit was found. native xlsx/ods editing lives in botsheet/botooxml. unverified as planned; native office-file support is a different capability.">
+  <div class="card-head">
+    <h3>Office Online spreadsheets</h3>
+    <span class="badge st-unverified">Unverified — no commit</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>No commit found</strong></span>
+    <span class="badge timing-unsupported">unsupported</span>
+  </div>
+  <ul class="evidence"><li>No Office Online spreadsheet integration commit was found. Native XLSX/ODS editing lives in botsheet/botooxml.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Unverified as planned; native office-file support is a different capability.</p>
+</article><article class="card status-unverified" data-status="unverified" data-period="2026 Q2" data-timing="unsupported" data-search="whiteboard collaboration no commit found no whiteboard source path or commit was found in head or the 14,867-commit history. unsupported claim; canvas is a separate app in the current registry.">
+  <div class="card-head">
+    <h3>Whiteboard Collaboration</h3>
+    <span class="badge st-unverified">Unverified — no commit</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>No commit found</strong></span>
+    <span class="badge timing-unsupported">unsupported</span>
+  </div>
+  <ul class="evidence"><li>No whiteboard source path or commit was found in HEAD or the 14,867-commit history.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Unsupported claim; Canvas is a separate app in the current registry.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="player app (media) 2018-12-06 → 2026-04-19 0786b3744 (2018-12-06) — gbmarkdownplayer.js updated. 271db52e9 (2026-04-19) — botui/ui/suite/player added in workspace reorg. media player existed in node in 2018; suite player directory present from apr 2026.">
+  <div class="card-head">
+    <h3>Player App (Media)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-12-06 → 2026-04-19</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/0786b3744" target="_blank" rel="noopener">0786b3744</a> (2018-12-06) — GBMarkdownPlayer.js updated.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/271db52e9" target="_blank" rel="noopener">271db52e9</a> (2026-04-19) — botui/ui/suite/player added in workspace reorg.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Media player existed in Node in 2018; suite Player directory present from Apr 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q2" data-timing="earlier" data-search="sources app (prompts) 2025-12-02 → 2026-08-21 58c6d0c6b (2025-12-02) — src/sources split into botui. 756667890 (2026-08-21) — sources consolidation with integrations provider catalog. module existed dec 2025; consolidated into integrations data sources aug 2026.">
+  <div class="card-head">
+    <h3>Sources App (Prompts)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-02 → 2026-08-21</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/58c6d0c6b" target="_blank" rel="noopener">58c6d0c6b</a> (2025-12-02) — src/sources split into botui.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/756667890" target="_blank" rel="noopener">756667890</a> (2026-08-21) — Sources consolidation with Integrations provider catalog.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Module existed Dec 2025; consolidated into Integrations Data Sources Aug 2026.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2026 Q2" data-timing="later" data-search="google meet 2025-04-26 (built-in meet only) df33361c5 (2025-04-26) — livekit meeting tokens for general bots meet. no google meet api integration commit found. partial: general bots has its own meet (livekit/webrtc); no google meet integration commit was found.">
+  <div class="card-head">
+    <h3>Google Meet</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-04-26 (built-in Meet only)</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/df33361c5" target="_blank" rel="noopener">df33361c5</a> (2025-04-26) — LiveKit meeting tokens for General Bots Meet.</li><li>No Google Meet API integration commit found.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: General Bots has its own Meet (LiveKit/WebRTC); no Google Meet integration commit was found.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2026 Q2" data-timing="later" data-search="zoom 2026-08-23 fc9042323 (2026-08-23) — oauth2-bearer adapters for hubspot, intercom, attio, todoist, notion, zoom. no zoom meeting-join implementation found in botchannels. partial: oauth2 adapter landed aug 2026; no meeting bot/join commit found.">
+  <div class="card-head">
+    <h3>Zoom</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-08-23</strong></span>
+    <span class="badge timing-later">landed later</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/fc9042323" target="_blank" rel="noopener">fc9042323</a> (2026-08-23) — oauth2-bearer adapters for hubspot, intercom, attio, todoist, notion, zoom.</li><li>No Zoom meeting-join implementation found in botchannels.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: OAuth2 adapter landed Aug 2026; no meeting bot/join commit found.</p>
+</article>
+  </div>
+</section><section class="period" id="period-2026-Q3">
+  <div class="period-head">
+    <div>
+      <h2>2026 Q3 · planned: Workflow &amp; CRM</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">6 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2026 Q3" data-timing="earlier" data-search="workflow designer 2025-12-28 → 2026-06-05 4de4c343d (2025-12-28) — app generator, designer magic, web search. 7b628ee2d (2026-06-05) — designer canvas ui with partials. botdesigner crate exists at head. designer began dec 2025 and gained its canvas jun 2026, before q3 2026.">
+  <div class="card-head">
+    <h3>Workflow Designer</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-28 → 2026-06-05</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/4de4c343d" target="_blank" rel="noopener">4de4c343d</a> (2025-12-28) — App generator, designer magic, web search.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/7b628ee2d" target="_blank" rel="noopener">7b628ee2d</a> (2026-06-05) — Designer canvas UI with partials.</li><li>botdesigner crate exists at HEAD.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Designer began Dec 2025 and gained its canvas Jun 2026, before Q3 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q3" data-timing="earlier" data-search="crm integration 2026-01-12 → 2026-12-12 e3bb03b87 (2026-01-12) — crm/billing/products stub ui routes. bf8505f49 (2026-03-14) — crm deals and campaigns modules. 5e90a03fe (2026-06-29) — enable crm, billing, admin, people, tickets apps. 42833762b (2026-12-12) — rename crm tables, apis, ui and crate to xrm (#3329). first commit was a stub; real crm workflows landed mar–jun 2026, and the crate was renamed xrm in dec 2026.">
+  <div class="card-head">
+    <h3>CRM Integration</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-01-12 → 2026-12-12</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e3bb03b87" target="_blank" rel="noopener">e3bb03b87</a> (2026-01-12) — CRM/billing/products stub UI routes.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/bf8505f49" target="_blank" rel="noopener">bf8505f49</a> (2026-03-14) — CRM deals and campaigns modules.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/5e90a03fe" target="_blank" rel="noopener">5e90a03fe</a> (2026-06-29) — Enable CRM, billing, admin, people, tickets apps.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/42833762b" target="_blank" rel="noopener">42833762b</a> (2026-12-12) — Rename CRM tables, APIs, UI and crate to XRM (#3329).</li></ul>
+  <p class="note"><strong>Reality check:</strong> First commit was a stub; real CRM workflows landed Mar–Jun 2026, and the crate was renamed XRM in Dec 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q3" data-timing="earlier" data-search="voice synthesis (tts) 2018-06-01 → 2026-10-07 e63d72125 (2018-06-01) — stt and tts added to default.gbui. e763cc790 (2020-04-28) — tts/stt on whatsapp. 0bb37a214 (2026-10-07) — botmodels voice endpoint tier/auth fixes. tts is a 2018 feature, not a 2026 q3 deliverable.">
+  <div class="card-head">
+    <h3>Voice Synthesis (TTS)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-06-01 → 2026-10-07</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e63d72125" target="_blank" rel="noopener">e63d72125</a> (2018-06-01) — STT and TTS added to default.gbui.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/e763cc790" target="_blank" rel="noopener">e763cc790</a> (2020-04-28) — TTS/STT on WhatsApp.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/0bb37a214" target="_blank" rel="noopener">0bb37a214</a> (2026-10-07) — BotModels voice endpoint tier/auth fixes.</li></ul>
+  <p class="note"><strong>Reality check:</strong> TTS is a 2018 feature, not a 2026 Q3 deliverable.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q3" data-timing="earlier" data-search="erp integration 2026-01-14 → 2026-06-20 89255cc4a (2026-01-14) — products, product, search products keywords for erp integration. dedcabd60 (2026-06-20) — boterp app crate extracted. landed jan–jun 2026, earlier than planned q3.">
+  <div class="card-head">
+    <h3>ERP Integration</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-01-14 → 2026-06-20</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/89255cc4a" target="_blank" rel="noopener">89255cc4a</a> (2026-01-14) — PRODUCTS, PRODUCT, SEARCH PRODUCTS keywords for ERP integration.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/dedcabd60" target="_blank" rel="noopener">dedcabd60</a> (2026-06-20) — boterp app crate extracted.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed Jan–Jun 2026, earlier than planned Q3.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q3" data-timing="earlier" data-search="instagram channel 2025-05-09 → 2025-11-22 11d2804ff (2025-05-09) — support for posting to instagram. 2f996d734 (2025-11-22) — rust src/instagram module in feature refactor. instagram posting is 2025 work.">
+  <div class="card-head">
+    <h3>Instagram Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-05-09 → 2025-11-22</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/11d2804ff" target="_blank" rel="noopener">11d2804ff</a> (2025-05-09) — Support for posting to Instagram.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/2f996d734" target="_blank" rel="noopener">2f996d734</a> (2025-11-22) — Rust src/instagram module in feature refactor.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Instagram posting is 2025 work.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q3" data-timing="earlier" data-search="sms channel 2018-09-16 → 2020-11-26 b5b55a86f (2018-09-16) — sms sending done. d274e6664 (2020-11-26) — send sms to keyword added. botchannels/src/twilio_sms exists at head. sms is a 2018/2020 feature, not 2026 q3.">
+  <div class="card-head">
+    <h3>SMS Channel</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2018-09-16 → 2020-11-26</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b5b55a86f" target="_blank" rel="noopener">b5b55a86f</a> (2018-09-16) — SMS sending done.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/d274e6664" target="_blank" rel="noopener">d274e6664</a> (2020-11-26) — SEND SMS TO keyword added.</li><li>botchannels/src/twilio_sms exists at HEAD.</li></ul>
+  <p class="note"><strong>Reality check:</strong> SMS is a 2018/2020 feature, not 2026 Q3.</p>
+</article>
+  </div>
+</section><section class="period" id="period-2026-Q4">
+  <div class="period-head">
+    <div>
+      <h2>2026 Q4 · planned: Enterprise</h2>
+      <p class="period-note">Original plan bucket; cards below show what commits actually say.</p>
+    </div>
+    <span class="count">8 planned items</span>
+  </div>
+  <div class="grid">
+    <article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="on-plan" data-search="mobile apps (ios/android) 2026-11-21 → 2026-12-12 97134d386 (2026-11-21) — native thin-client foundation with remote origin. 53fced6fa (2026-11-21) — ci gate for android and iphone builds. v7.0.36-mobile tag (2026-12-12). landed in q4 2026; earlier sep 2026 issue #1377 said mobile was still unverified.">
+  <div class="card-head">
+    <h3>Mobile Apps (iOS/Android)</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-11-21 → 2026-12-12</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/97134d386" target="_blank" rel="noopener">97134d386</a> (2026-11-21) — Native thin-client foundation with remote origin.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/53fced6fa" target="_blank" rel="noopener">53fced6fa</a> (2026-11-21) — CI gate for Android and iPhone builds.</li><li>v7.0.36-mobile tag (2026-12-12).</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed in Q4 2026; earlier Sep 2026 issue #1377 said mobile was still unverified.</p>
+</article><article class="card status-partial" data-status="partial" data-period="2026 Q4" data-timing="on-plan" data-search="enterprise sso (saml/oidc) 2025-12-04 → 2026-12-27 436f7d05a (2025-12-04) — oauth login for google, discord, reddit, twitter, microsoft, facebook. c70947988 (2025-12-11) — move directory (zitadel) to port 8300. 95cd363bb (2026-12-27) — add google/microsoft oidc sign-in with signed state and verified account linking. partial: zitadel/oauth shipped dec 2025 and oidc sign-in dec 2026; no saml-specific commit found.">
+  <div class="card-head">
+    <h3>Enterprise SSO (SAML/OIDC)</h3>
+    <span class="badge st-partial">Partial / qualified</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-04 → 2026-12-27</strong></span>
+    <span class="badge timing-on-plan">on plan</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/436f7d05a" target="_blank" rel="noopener">436f7d05a</a> (2025-12-04) — OAuth login for Google, Discord, Reddit, Twitter, Microsoft, Facebook.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/c70947988" target="_blank" rel="noopener">c70947988</a> (2025-12-11) — Move Directory (Zitadel) to port 8300.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/95cd363bb" target="_blank" rel="noopener">95cd363bb</a> (2026-12-27) — Add Google/Microsoft OIDC sign-in with signed state and verified account linking.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Partial: Zitadel/OAuth shipped Dec 2025 and OIDC sign-in Dec 2026; no SAML-specific commit found.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="earlier" data-search="backup &amp; restore 2026-01-08 → 2026-05-07 ab22a7a95 (2026-01-08) — backup verification module among new security modules. 75494cd64 (2026-05-07) — botcompliance crate extracted with backup_verification/. backup verification services landed jan 2026, earlier than planned q4.">
+  <div class="card-head">
+    <h3>Backup &amp; Restore</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2026-01-08 → 2026-05-07</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/ab22a7a95" target="_blank" rel="noopener">ab22a7a95</a> (2026-01-08) — Backup verification module among new security modules.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/75494cd64" target="_blank" rel="noopener">75494cd64</a> (2026-05-07) — botcompliance crate extracted with backup_verification/.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Backup verification services landed Jan 2026, earlier than planned Q4.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="earlier" data-search="nvidia gpu support 2025-11-05 249d7f635 (2025-11-05) — sysinfo dependency and system metrics support; src/nvidia module. b809cdecb (2025-11-05) — nvidia system metrics. botnvidia crate exists at head. gpu support landed nov 2025, earlier than planned q4 2026.">
+  <div class="card-head">
+    <h3>NVIDIA GPU Support</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-05</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/249d7f635" target="_blank" rel="noopener">249d7f635</a> (2025-11-05) — sysinfo dependency and system metrics support; src/nvidia module.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/b809cdecb" target="_blank" rel="noopener">b809cdecb</a> (2025-11-05) — NVIDIA system metrics.</li><li>botnvidia crate exists at HEAD.</li></ul>
+  <p class="note"><strong>Reality check:</strong> GPU support landed Nov 2025, earlier than planned Q4 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="earlier" data-search="docker deployment 2025-11-30 f469f821d (2025-11-30) — docker deployment guide and ui pages. first docker deployment docs in nov 2025; the interactive snapshot showed docker under q2.">
+  <div class="card-head">
+    <h3>Docker Deployment</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-30</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/f469f821d" target="_blank" rel="noopener">f469f821d</a> (2025-11-30) — Docker deployment guide and UI pages.</li></ul>
+  <p class="note"><strong>Reality check:</strong> First Docker deployment docs in Nov 2025; the interactive snapshot showed Docker under Q2.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="earlier" data-search="lxc containers 2025-12-18 205badc7b (2025-11-30) — infrastructure/container documentation. 6a42a2469 (2025-12-18) — lxc container fallback images and dependency installer. botagent/src/vm/incus*.rs exists at head. landed dec 2025; current containers are incus-backed.">
+  <div class="card-head">
+    <h3>LXC Containers</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-18</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/205badc7b" target="_blank" rel="noopener">205badc7b</a> (2025-11-30) — Infrastructure/container documentation.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/6a42a2469" target="_blank" rel="noopener">6a42a2469</a> (2025-12-18) — LXC container fallback images and dependency installer.</li><li>botagent/src/vm/incus*.rs exists at HEAD.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Landed Dec 2025; current containers are Incus-backed.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="earlier" data-search="advanced monitoring 2025-12-01 → 2026-06-05 88e5b5991 (2025-12-01) — monitoring dashboard with live system visualization. 123c33b34 (2026-06-05) — integrations, deployment, monitoring backend modules. botmonitoring crate exists at head. monitoring dashboard dec 2025; backend module jun 2026.">
+  <div class="card-head">
+    <h3>Advanced Monitoring</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-12-01 → 2026-06-05</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/88e5b5991" target="_blank" rel="noopener">88e5b5991</a> (2025-12-01) — Monitoring dashboard with live system visualization.</li><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/123c33b34" target="_blank" rel="noopener">123c33b34</a> (2026-06-05) — Integrations, deployment, monitoring backend modules.</li><li>botmonitoring crate exists at HEAD.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Monitoring dashboard Dec 2025; backend module Jun 2026.</p>
+</article><article class="card status-verified" data-status="verified" data-period="2026 Q4" data-timing="earlier" data-search="white label 2025-11-30 03d7e462d (2025-11-30) — white-label branding system with .product file support. botserver/.product* files and botlib/src/branding.rs exist at head. shown in q4 2026 in the interactive snapshot and as “outside roadmap” in the complete plan; actually landed nov 2025.">
+  <div class="card-head">
+    <h3>White Label</h3>
+    <span class="badge st-verified">Shipped — commit evidence</span>
+  </div>
+  <div class="meta">
+    <span class="actual">Commit reality: <strong>2025-11-30</strong></span>
+    <span class="badge timing-earlier">landed earlier</span>
+  </div>
+  <ul class="evidence"><li><a class="sha" href="https://github.com/generalbots/generalbots/commit/03d7e462d" target="_blank" rel="noopener">03d7e462d</a> (2025-11-30) — White-label branding system with .product file support.</li><li>botserver/.product* files and botlib/src/branding.rs exist at HEAD.</li></ul>
+  <p class="note"><strong>Reality check:</strong> Shown in Q4 2026 in the interactive snapshot and as “outside roadmap” in the complete plan; actually landed Nov 2025.</p>
+</article>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><strong>How this was audited.</strong> Every row was checked against the git history of <code>generalbots/generalbots</code> (14,867 commits reachable from main on 2026-12-30, HEAD <code>f8c019a56</code>). Dates are author dates; short SHAs link to commits. “No commit found” means no matching path, keyword, or commit subject was found in that history or the HEAD tree. Where the earlier plan repeated an item in two periods (e.g. MS Teams, STT/TTS, Docker), the card records the real first landing and notes the duplicate.</p>
+  <p><strong>Key reality corrections.</strong> The Rust/v6 migration is October 2025, not 2024. Initial Rust used Actix-Web + SQLx; Diesel arrived Nov 2025 and Axum replaced Actix on 2025-11-20. Vault is Dec 2025. BERT is not evidenced (LUIS was used in 2018). Several “2025–26 plans” shipped earlier (WhatsApp 2018, MS Teams 2020, SET SCHEDULE 2021, GPT 2022, QR 2023, STT/TTS 2018); several shipped later (Telegram Sep–Dec 2026, Google Drive/OneDrive Oct 2026, Discord Dec 2026, Mobile Nov–Dec 2026, Research made real Aug 2026).</p>
+  <p>Historical artifact · maintained outside the published BotBook and Astro routes · see <code>history/README.md</code>.</p>
+</footer>
+</div>
+<script>
+const q = document.getElementById('q'), fStatus = document.getElementById('status'), fTiming = document.getElementById('timing'), fPeriod = document.getElementById('period');
+const cards = [...document.querySelectorAll('.card')];
+const periods = [...document.querySelectorAll('.period')];
+function applyFilters() {
+  const term = q.value.trim().toLowerCase();
+  cards.forEach(c => {
+    const ok = (!term || c.dataset.search.includes(term)) && (!fStatus.value || c.dataset.status === fStatus.value) && (!fTiming.value || c.dataset.timing === fTiming.value) && (!fPeriod.value || c.dataset.period === fPeriod.value);
+    c.hidden = !ok;
+  });
+  periods.forEach(p => { p.hidden = ![...p.querySelectorAll('.card')].some(c => !c.hidden); });
+}
+[q, fStatus, fTiming, fPeriod].forEach(el => el.addEventListener('input', applyFilters));
+</script>
+</body>
+</html>
