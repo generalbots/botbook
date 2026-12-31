@@ -1,6 +1,6 @@
 # Module Structure 🟡 BETA
 
-The root `Cargo.toml` declares **142 members** for General Bots **7.2.2**.
+The root `Cargo.toml` declares **142 members** for General Bots **7.2.3**.
 See [Cargo feature profiles](./cargo-features.md) for the dependencies included in each build.
 
 ## Workspace layout
