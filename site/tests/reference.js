@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { keywordDirectory } from "../src/lib/basic-keywords.js";
+import { displayKeyword, displayKeywordText, keywordDirectory } from "../src/lib/basic-keywords.js";
 import { rowId } from "../src/lib/reference-terms.js";
 
 const { books } = JSON.parse(readFileSync("src/data/nav.json", "utf8"));
@@ -110,12 +110,18 @@ function checkReference(html, path) {
   const visible = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   const obsolete = visible.match(/\b(?:chapters?|part (?:[ivx]+|\d+))\b/i);
   assert.ok(!obsolete, `Book label "${obsolete?.[0]}" in reference ${path}`);
+  assert.doesNotMatch(html, /\bchapters?\b/i, `Chapter wording in reference ${path}`);
   assert.doesNotMatch(html, /href="(?:\/reference\/index\.html)?#part-\d+"/);
 }
-checkReference(body, indexUrl);
+checkReference(index, indexUrl);
 for (const term of ["GET /api/chat/models", "drive_files", "HEAR", "VAULT_TOKEN", "Plaid", "agent-browser"]) {
   assert.ok(body.match(/data-terms="[^"]+"/g)?.some(attr => attr.includes(term)), `Missing lookup term ${term}`);
 }
+const consolePage = read("/07-user-interface/console-mode.html");
+const consoleCrumbs = consolePage.match(/<nav class="crumbs"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+assert.equal(consoleCrumbs.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+  "All books / Reference index / Suite interface / Console Mode");
+assert.ok(links(consoleCrumbs).has("/reference/topics/interface.html"));
 
 const az = read(basic.index.href);
 const keywordLinks = links(az);
@@ -124,9 +130,22 @@ const count = label => Number(registry.match(new RegExp(label + ": [*]{2}(\\d+)"
 const records = [...basic.byName.keys()].map(name =>
   basic.byName.get(name).entries.find(entry => entry.name === name));
 const registrations = records.flatMap(entry => entry.forms);
-assert.equal(registrations.filter(form => form.status === "registered").length, count("Composite keyword registrations"));
+// The public reference omits the two BANCO HORAS clock registrations.
+assert.equal(registrations.filter(form => form.status === "registered").length, count("Composite keyword registrations") - 2);
 assert.equal(registrations.filter(form => form.status === "directive").length, count("compiler directives"));
 assert.equal(records.filter(entry => entry.rewrite).length, count("rewrite aliases"));
+for (const name of basic.byName.keys()) {
+  assert.ok(!/\bBANCO\b/i.test(name), "Retired BANCO keyword in the directory: " + name);
+}
+for (const page of basic.bySlug.values()) {
+  assert.ok(!page.title.includes("_"), "Underscore in keyword title: " + page.title);
+  assert.ok(!page.href.includes("_"), "Underscore in keyword URL: " + page.href);
+}
+for (const [from, to] of basic.aliases) {
+  const redirect = read(from);
+  assert.ok(redirect.includes('content="0;url=' + to + '"') && links(redirect).has(to), "Broken keyword redirect: " + from);
+  assert.ok(existsSync("dist" + to), "Missing keyword destination: " + to);
+}
 // A standalone build uses the file inventory captured at the product revision.
 // CI checks every path against an actual checkout, including its Git object ID.
 const revision = readFileSync("../product-revision", "utf8").trim();
@@ -156,18 +175,24 @@ for (const [name, page] of basic.byName) {
   const { forms, binding, rewrite } = page.entries.find(entry => entry.name === name);
   assert.ok(forms.length || binding || rewrite, "No source for " + name);
   for (const { category, syntax, source } of forms) {
-    assert.ok(html.replace(/<code\b[^>]*>/g, "<code>").includes("<code>" + syntax + "</code>"), "Missing syntax on " + page.href + ": " + syntax);
+    assert.ok(html.replace(/<code\b[^>]*>/g, "<code>").includes("<code>" + displayKeywordText(syntax) + "</code>"), "Missing syntax on " + page.href + ": " + syntax);
     assert.ok(html.includes(source), "Missing implementation for " + name);
     const table = read("/04-basic-scripting/generated/" + category + ".html");
-    assert.ok(table.includes(`href="${page.href}"><code>${name}</code>`), "No keyword link for " + name);
+    assert.ok(table.includes(`href="${page.href}"><code>${displayKeyword(name)}</code>`), "No keyword link for " + name);
   }
 }
 for (const name of ["TALK", "HEAR", "TALK TO", "LLM", "USE TOOL", "ON ERROR RESUME NEXT"]) {
   assert.equal(basic.byName.get(name).href, "/04-basic-scripting/keyword-" + name.toLowerCase().replaceAll(" ", "-") + ".html");
 }
 assert.equal(basic.byName.get("SEND SMS").href, "/04-basic-scripting/keyword-sms.html");
+assert.equal(basic.byName.get("BOOK_MEETING").href, "/04-basic-scripting/keyword-book-meeting.html");
 assert.equal(basic.byName.get("ADD MEMBER"), basic.byName.get("ADD_MEMBER"));
 assert.equal(basic.byName.get("LLM").entries[0].forms.length, 2);
+const aiReference = read("/04-basic-scripting/generated/ai.html");
+const grammarReference = read("/04-basic-scripting/generated/grammar-summary.html");
+assert.doesNotMatch(aiReference, /\bBANCO\b/i, "BANCO keyword in the AI table");
+assert.doesNotMatch(grammarReference, /\bBANCO\b/i, "BANCO keyword in the grammar summary");
+assert.doesNotMatch(az, /\bBANCO\b/i, "BANCO keyword in the A–Z");
 console.log(`BASIC A–Z: ${basic.byName.size} spellings, ${basic.bySlug.size} keyword pages, ${basic.notes.length} additional usage pages`);
 
 const backlinks = new Map();
@@ -176,7 +201,7 @@ for (const { href, pageSlug } of refs) {
   assert.ok(listed.has(href), `No topic for ${href}`);
   const page = read(href);
   checkPage(page, href);
-  checkReference(page.match(/<main\b[\s\S]*?<\/main>/)[0], href);
+  checkReference(page, href);
   assert.ok(page.includes("data-pagefind-body"), href);
   const sidebar = links(page.match(/<nav [^>]*aria-label="Reference topics"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "");
   assert.equal(sidebar.size, topics.size + 1, href);
@@ -193,6 +218,7 @@ for (const id of topics) {
   assert.equal(sidebar.size, topics.size + 1, topicHref);
   for (const target of topics) assert.ok(sidebar.has("/reference/topics/" + target + ".html"), topicHref);
   checkPage(topicPage, topicHref);
+  checkReference(topicPage, topicHref);
   assert.ok(topicPage.includes('data-pagefind-body'), topicHref);
 }
 

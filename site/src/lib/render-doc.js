@@ -1,5 +1,6 @@
 import { getCollection, render } from "astro:content";
 import { basic } from "./reference";
+import { displayKeyword, displayKeywordText } from "./basic-keywords";
 import { lookupTerms } from "./reference-terms";
 
 // The generated table list links a whole domain to one page. Some domains
@@ -18,6 +19,58 @@ async function linkTableDefinitions(html) {
     if (!target) throw new Error(`Missing schema definition for ${name}`);
     return row.replace(/href="[^"]+"/, `href="${target}"`);
   });
+}
+
+// Normalize only text nodes, leaving element attributes and fragment IDs alone.
+function mapText(html, fn) {
+  return html.replace(/(<[^>]+>)|([^<]+)/g, (chunk, tag, text) => tag ?? fn(text));
+}
+
+const keywordToken = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g;
+
+function basicTokens(rawBody, html) {
+  const tokens = new Set([...basic.byName.keys()].filter(name => name.includes("_")));
+  const keywords = rawBody.split(/^## Keywords\s*$/m)[1]?.split(/^## /m)[0] ?? "";
+  const headings = Array.from(html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g), match => match[1]).join(" ");
+  for (const text of [keywords, headings]) {
+    for (const [token] of text.matchAll(keywordToken)) tokens.add(token);
+  }
+  return tokens;
+}
+
+function normalizeBasicPage(html, generated, rawBody) {
+  if (generated) {
+    // The product includes two Portuguese "Banco Horas" clock keywords whose
+    // entries are retired from the public reference. Keep the generated source
+    // reproducible and hide the rows here.
+    html = html
+      .replace(/<tr[^>]*>\s*<td><code>[^<]*\bBANCO\b[^<]*<\/code>[\s\S]*?<\/tr>/gi, "")
+      .replace(/<br>\s*<code>[^<]*\bBANCO\b[^<]*<\/code>/gi, "")
+      .replace(/<code>[^<]*\bBANCO\b[^<]*<\/code>\s*<br>/gi, "")
+      .replace(/(<tr(?: id="[^"]+")?>\s*<td>)<code>([A-Z0-9_ ]+)<\/code>/g, (row, start, name) => {
+        const keyword = basic.byName.get(name);
+        return keyword ? start + `<a href="${keyword.href}"><code>${displayKeyword(name)}</code></a>` : row;
+      });
+    return mapText(html, text => displayKeywordText(text));
+  }
+  // Authored keyword pages keep executable code examples and inline code
+  // intact; keyword names in headings, prose and table labels lose underscores.
+  const tokens = basicTokens(rawBody, html);
+  return html.split(/(<pre\b[\s\S]*?<\/pre>)/gi).map((part, index) => {
+    if (index % 2) return part;
+    part = part.replace(/(<td(?:\s[^>]*)?>\s*)<code>([A-Z0-9_ ]+)<\/code>/g,
+      (match, start, word) => tokens.has(word) ? start + `<code>${displayKeyword(word)}</code>` : match);
+    let inCode = 0;
+    return part.replace(/(<[^>]+>)|([^<]+)/g, (chunk, tag, text) => {
+      if (tag) {
+        if (/^<code\b/i.test(tag)) inCode++;
+        else if (/^<\/code\s*>/i.test(tag)) inCode = Math.max(0, inCode - 1);
+        return tag;
+      }
+      return inCode ? text : text.replace(keywordToken, word =>
+        tokens.has(word) ? displayKeyword(word) : word);
+    });
+  }).join("");
 }
 
 // The shared generators still emit the names of the former Python tools.
@@ -63,12 +116,9 @@ export async function renderDoc(entry) {
         '<p><a href="#registration">Registered forms and implementation</a></p>');
     }
     html = lookupTerms(entry.data.pageSlug, html).html;
-    if (entry.data.pageSlug.startsWith("04-basic-scripting/generated/")) {
-      // Keep table fragments for old bookmarks and make the spelling itself a link.
-      html = html.replace(/(<tr(?: id="[^"]+")?>\s*<td>)<code>([A-Z0-9_ ]+)<\/code>/g, (row, start, name) => {
-        const keyword = basic.byName.get(name);
-        return keyword ? start + `<a href="${keyword.href}"><code>${name}</code></a>` : row;
-      });
+    if (entry.data.pageSlug.startsWith("04-basic-scripting/")) {
+      const generated = entry.data.pageSlug.startsWith("04-basic-scripting/generated/");
+      html = normalizeBasicPage(html, generated, entry.body ?? "");
     }
   }
   return render({ ...entry, rendered: { ...entry.rendered, html } });

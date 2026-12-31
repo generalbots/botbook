@@ -62,16 +62,16 @@ Every band of the running platform, from the client surfaces down to the drive t
 
 ### Data Flow Architecture
 
-<img src="../assets/02-architecture-packages/chapter-07/data-flow.svg" alt="botserver Data Flow Architecture" style="max-height: 400px; width: 100%; object-fit: contain;">
+<img src="../assets/02-architecture-packages/architecture/data-flow.svg" alt="botserver Data Flow Architecture" style="max-height: 400px; width: 100%; object-fit: contain;">
 
 ### System Architecture
 
-<img src="../assets/02-architecture-packages/chapter-07/system-architecture.svg" alt="botserver System Architecture" style="max-height: 400px; width: 100%; object-fit: contain;">
+<img src="../assets/02-architecture-packages/architecture/system-architecture.svg" alt="botserver System Architecture" style="max-height: 400px; width: 100%; object-fit: contain;">
 
 
 ## Module Dependency Graph
 
-<img src="../assets/02-architecture-packages/chapter-07/module-dependency.svg" alt="Module Dependency Graph" style="max-height: 400px; width: 100%; object-fit: contain;">
+<img src="../assets/02-architecture-packages/architecture/module-dependency.svg" alt="Module Dependency Graph" style="max-height: 400px; width: 100%; object-fit: contain;">
 
 
 ## Module Organization
@@ -80,7 +80,7 @@ The codebase is organized into modules that group related functionality together
 
 ### Data Flow Through Modules
 
-<img src="../assets/02-architecture-packages/chapter-07/module-data-flow.svg" alt="Data Flow Through Modules" style="max-height: 400px; width: 100%; object-fit: contain;">
+<img src="../assets/02-architecture-packages/architecture/module-data-flow.svg" alt="Data Flow Through Modules" style="max-height: 400px; width: 100%; object-fit: contain;">
 
 
 ### Core Modules

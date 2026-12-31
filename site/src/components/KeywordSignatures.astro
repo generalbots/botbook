@@ -1,5 +1,6 @@
 ---
 import { basic } from "../lib/reference";
+import { displayKeyword, displayKeywordText } from "../lib/basic-keywords";
 import { rowId } from "../lib/reference-terms";
 
 const { keyword } = Astro.props;
@@ -27,12 +28,12 @@ const related = [...basic.bySlug.values()].filter(page =>
   {example && <><p>{example[0]}</p><pre><code>{example[1]}</code></pre></>}
   {keyword.entries.map(({ name, forms, binding, rewrite }) => (
     <div>
-      {keyword.entries.length > 1 && <h2>{name}</h2>}
+      {keyword.entries.length > 1 && <h2>{displayKeyword(name)}</h2>}
       {forms.map(({ syntax, status, source, purpose, category }) => (
         <div class="signature">
           <span class="eyebrow">{status === "directive" ? "Compiler directive" : "Registered syntax"}</span>
-          <pre><code>{syntax}</code></pre>
-          {purpose !== "—" && status !== "directive" && !example && <p>{purpose.replaceAll("`", "")}</p>}
+          <pre><code>{displayKeywordText(syntax)}</code></pre>
+          {purpose !== "—" && status !== "directive" && !example && <p>{displayKeywordText(purpose.replaceAll("`", ""))}</p>}
           <a href={"/04-basic-scripting/generated/" + category + ".html#" + rowId(name)}>{category} table</a>
           {" · "}<a href={sourceUrl(source)}>{source}</a>
         </div>
@@ -44,7 +45,7 @@ const related = [...basic.bySlug.values()].filter(page =>
             {" · "}{binding.source === "Rhai" ? "Rhai" : <a href={sourceUrl(binding.source)}>Implementation</a>}</p>
           {!forms.length && !rewrite && <>
             <p>Parser example from the <a href={"/04-basic-scripting/generated/index.html#" + rowId(name)}>binding tests</a></p>
-            <pre><code>{binding.fixture}</code></pre>
+            <pre><code>{displayKeywordText(binding.fixture)}</code></pre>
           </>}
         </div>
       )}
