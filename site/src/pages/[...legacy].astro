@@ -73,9 +73,11 @@ const guides = guidesFor(slug)
           <span class="sep">/</span>
           <a href={referenceUrl}>Reference index</a>
           <span class="sep">/</span>
-          {topic.id === "keywords" && !directory
-            ? <a href={basic.index.href}>{basic.index.title}</a>
-            : <a href={`${referenceUrl}#${topic.id}`}>{topic.title}</a>}
+          <a href={`/reference/topics/${topic.id}.html`}>{topic.title}</a>
+          {page.title !== topic.title && <>
+            <span class="sep">/</span>
+            <span>{page.title}</span>
+          </>}
         </nav>
         <article class="prose">
           <span hidden data-pagefind-meta="book">Reference</span>

@@ -1,3 +1,5 @@
+import { displayKeyword, isHiddenKeyword } from "./basic-keywords.js";
+
 // Keep case, underscores and slashes distinct. /Me and /me are separate routes,
 // and a BASIC alias such as USE_TOOL can sit beside USE TOOL in one table.
 export function rowId(term) {
@@ -9,6 +11,9 @@ export function rowId(term) {
 // For overloads in one table, link to the first matching registration.
 export function lookupTerms(slug, html) {
   const terms = new Map();
+  const basicGenerated = slug.startsWith("04-basic-scripting/generated/");
+  const termIds = [];
+  const usedIds = new Set();
   let heading;
   if (slug.startsWith("12-ecosystem-reference/schema/")) {
     heading = /<h3 id="([^"]+)">(\w+)<\/h3>/g;
@@ -34,15 +39,31 @@ export function lookupTerms(slug, html) {
     }
     html = html.replace(row, (match, name, path) => {
       const term = routes ? name + " " + path : name;
+      if (basicGenerated) {
+        if (isHiddenKeyword(term)) return match;
+        const id = rowId(term);
+        if (usedIds.has(id)) return match;
+        usedIds.add(id);
+        const row = match.replace("<tr>", '<tr id="' + id + '">');
+        const label = displayKeyword(term);
+        if (!terms.has(label)) {
+          terms.set(label, id);
+          termIds.push(id);
+        }
+        return row;
+      }
       if (terms.has(term)) return match;
       const id = rowId(term);
       terms.set(term, id);
       return match.replace("<tr>", '<tr id="' + id + '">');
     });
   }
+  const ids = heading || basicGenerated
+    ? (heading ? Array.from(terms.values()) : termIds).join("|")
+    : undefined;
   return {
     html,
     labels: Array.from(terms.keys()).join("|") || undefined,
-    headings: heading && terms.size ? Array.from(terms.values()).join("|") : undefined,
+    headings: terms.size ? ids : undefined,
   };
 }

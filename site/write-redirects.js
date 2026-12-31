@@ -4,10 +4,17 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import technical from "../redirects.json" with { type: "json" };
 import guides from "./guide-redirects.json" with { type: "json" };
+import nav from "./src/data/nav.json" with { type: "json" };
+import { keywordDirectory } from "./src/lib/basic-keywords.js";
 
+const basic = keywordDirectory(nav.books.legacy.parts.flatMap(part => part.pages));
 const paths = new Map([...Object.entries(technical), ...Object.entries(guides)]);
 if (paths.size !== Object.keys(technical).length + Object.keys(guides).length) {
   throw new Error("A bookmark has multiple destinations");
+}
+for (const [from, target] of basic.aliases) {
+  if (paths.has(from)) throw new Error("A keyword bookmark has multiple destinations: " + from);
+  paths.set(from, target);
 }
 const local = /^\/(?:[\w.-]+\/)*[\w.-]+\.html$/;
 for (const [from, target] of paths) {

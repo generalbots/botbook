@@ -5,8 +5,14 @@ import { readFileSync } from "node:fs";
 const root = "04-basic-scripting/";
 const generated = root + "generated/";
 export const basicIndex = "reference/basic";
-const key = name => name.toLowerCase().replaceAll(" ", "-");
+export const displayKeyword = name => name.replaceAll("_", " ");
+export const displayKeywordText = text =>
+  text.replace(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g, word => displayKeyword(word));
+export const isHiddenKeyword = name => /\bBANCO\b/i.test(name);
+const key = name => displayKeyword(name).toLowerCase().replaceAll(" ", "-");
+const legacyKey = name => name.toLowerCase().replaceAll(" ", "-");
 const stem = name => root + "keyword-" + key(name);
+const legacyStem = name => root + "keyword-" + legacyKey(name);
 const text = cell => cell.replace(/^`|`$/g, "");
 
 function rows(slug, heading, width) {
@@ -33,27 +39,37 @@ export function keywordDirectory(pages) {
   for (const { pageSlug } of pages) {
     if (!pageSlug.startsWith(generated) || /\/(index|grammar-summary)$/.test(pageSlug)) continue;
     for (const [name, syntax, status, source, , purpose] of rows(pageSlug, "Keywords", 6)) {
+      if (isHiddenKeyword(name) || isHiddenKeyword(syntax)) continue;
       record(name).forms.push({ syntax, status, source, purpose, category: pageSlug.slice(generated.length) });
     }
   }
   for (const [name, kind, arity, feature, source, fixture] of rows(generated + "index", "Verified bindings (default build)", 7)) {
+    if (isHiddenKeyword(name)) continue;
     record(name).binding = { kind, arity, feature, source, fixture };
   }
   for (const [name, call, args] of rows(generated + "grammar-summary", "Rewrite aliases", 3)) {
+    if (isHiddenKeyword(name)) continue;
     record(name).rewrite = { call, args };
   }
 
   const bySlug = new Map();
   const byName = new Map();
+  const aliases = new Map();
   for (const entry of records.values()) {
     const { name } = entry;
     // The compiler rewrites some spaced keywords to underscore spellings.
-    // Keep both signatures on the same page when they share a written form.
+    // Keep both signatures on the same page when they share a written form,
+    // but display and link every keyword with spaces instead of underscores.
     const written = name.replaceAll("_", " ");
-    const preferred = records.has(written) ? written : name;
+    const chosen = records.has(written) ? written : name;
+    const preferred = displayKeyword(chosen);
     const slug = preferred === "QR CODE" ? root + "keyword-qrcode"
       : preferred === "SEND SMS" ? root + "keyword-sms"
       : authored.has(stem(written)) ? stem(written) : stem(preferred);
+    const oldSlug = chosen === "QR CODE" ? root + "keyword-qrcode"
+      : chosen === "SEND SMS" ? root + "keyword-sms"
+      : authored.has(legacyStem(written)) ? legacyStem(written) : legacyStem(chosen);
+    if (oldSlug !== slug) aliases.set("/" + oldSlug + ".html", "/" + slug + ".html");
     if (!bySlug.has(slug)) {
       bySlug.set(slug, {
         pageSlug: slug, title: preferred, href: "/" + slug + ".html",
@@ -67,5 +83,5 @@ export function keywordDirectory(pages) {
   const notes = [...authored.values()].filter(p => !bySlug.has(p.pageSlug));
   const index = { pageSlug: basicIndex, href: "/" + basicIndex + ".html", title: "BASIC keywords A–Z" };
   const extra = [index, ...[...bySlug.values()].filter(p => !p.authored)];
-  return { index, bySlug, byName, notes, extra };
+  return { index, bySlug, byName, notes, extra, aliases };
 }
